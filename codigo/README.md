@@ -132,3 +132,13 @@ En **Controles y voz** elige una de las 43 grabaciones en **Relatos peruanos**. 
 Las 43 pistas de voz sintética fueron generadas en NarradorMark con Qwen3-TTS y la voz de MARK. Los HTML integran los audios finales. Para jugar no se necesita red, micrófono ni servidor de síntesis. El proyecto distribuido excluye las tomas originales y los perfiles del clon.
 
 Desde la carpeta del código, después de exportar, ejecuta `node tests/narrador.mjs`, `python tests/relatos-peru.py`, `python tests/narracion.py` y `python tests/final65.py`. Estas pruebas de navegador requieren Playwright y Chrome. FFmpeg permite verificar también las pistas del WebM. Para un partido de seis minutos usa `python tests/largo-alta.py dist/TiroLibre.html narrado 6 --voz`.
+
+## Plantel en Blender
+
+El plantel 3D usa 22 caras originales con dos niveles de detalle y parpadeo en primeros planos. MARK lleva la misma cara en el partido y en el penal. El dibujo de MARK es una interpretación estilizada. Las mallas se distribuyen en `src/mundo/plantel.js` y se prueban con `node tests/rostros.mjs`.
+
+Para reconstruir las caras desde la carpeta de código, guarda primero cualquier cambio manual de Blender en otro archivo. Ejecuta `blender -b --factory-startup --python-exit-code 1 -P arte/rostros.py` en un proceso separado con Blender 5.3. El generador vuelve a crear la escena, el módulo del plantel y el editable local.
+
+## Guardar el gol
+
+Cuando WebCodecs admite VP8 y Opus, el juego prepara la repetición a 24 cuadros por segundo en 1280 × 720. La descarga aparece al terminar la preparación del video. En otros navegadores compatibles se usa la grabación en tiempo real de MediaRecorder. La fluidez de esa alternativa depende del dispositivo. El video respeta el volumen de narración seleccionado. Si cierras el reto antes de terminar, la captura se cancela.

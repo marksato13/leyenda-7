@@ -90,7 +90,7 @@ incluir('dist/Leyenda7.html','index.html');
 incluir('dist/EstudioEscenas.html','EstudioEscenas.html');
 incluir('README.md','README.md');
 if (vozXTTS) incluir('audio/LICENCIA-XTTS.txt','codigo/audio/LICENCIA-XTTS.txt');
-for(const f of ['README.md','LICENSE','index.html','estudio.html','exportar.mjs','recursos.mjs','servidor.mjs','hornear-jugadores.mjs','h2-test.mjs','docs/ARQUITECTURA.svg','arte/copa.py','ACTUALIZAR.cmd','assets/mark.webp','vendor/three-LICENSE','audio/LEEME.txt','logos/LEEME.txt','YouTube.bat','YouTube.command','abrir_estudio.py'])incluir(f,'codigo/'+f);
+for(const f of ['README.md','LICENSE','index.html','estudio.html','exportar.mjs','recursos.mjs','servidor.mjs','hornear-jugadores.mjs','h2-test.mjs','docs/ARQUITECTURA.svg','arte/copa.py','arte/rostros.py','ACTUALIZAR.cmd','assets/mark.webp','vendor/three-LICENSE','audio/LEEME.txt','logos/LEEME.txt','YouTube.bat','YouTube.command','abrir_estudio.py'])incluir(f,'codigo/'+f);
 function directorio(ruta,patron,recursivo=false){
   for(const item of readdirSync(join(raiz,ruta),{withFileTypes:true})){
     const f=ruta+'/'+item.name;

@@ -1,16 +1,17 @@
 // cuerpo.js — Jugador hecho con código: una malla con piel continua, ropa y esqueleto.
 //
-// No carga ningún archivo de modelo. La forma sale de anatomia.js (músculos, cráneo, cara y
-// ropa esculpidos con campos de distancia). Aquí se le da a cada vértice su zona (piel, pelo,
+// El cuerpo y la ropa salen de anatomia.js. La cabeza usa los dos niveles de Blender
+// incrustados en plantel.js. Aquí se le da a cada vértice del cuerpo su zona (piel, pelo,
 // camiseta, short, medias, bota), sus pesos de piel (qué huesos lo mueven), una oclusión
 // ambiental medida en el mismo campo y coordenadas UV para las texturas de relieve.
 // Hay dos niveles de detalle: el fino para cámaras cercanas y el liviano para las lejanas.
 // Los gestos en animar actúan sobre el esqueleto, sin alterar la posición de juego.
 
 import * as THREE from 'three';
+import { rostroBlender } from './rostros.js';
 import { optimizarPiel, sombraPiel } from './piel.js';
 import { mallasHorneadas } from './mallas-horneadas.js';
-import { unirPiezas, texturaCanvas, mapaNormal, ruidoTile } from '../motor/geometria.js';
+import { texturaCanvas, mapaNormal, ruidoTile } from '../motor/geometria.js';
 import { Escultura, extraer, PEINADOS, BRAZO, suave } from './anatomia.js';
 
 // Materiales físicos: tela con trama y brillo de borde (sheen), piel con poros y un tinte
@@ -233,7 +234,7 @@ function plantilla(peinado, nivel) {
       const lista = [...acum].sort((a, b) => b[1] - a[1]).slice(0, 4);
       const tot = lista.reduce((t, e) => t + e[1], 0);
       lista.forEach(([b, w], j) => { si[v * 4 + j] = IDX[b]; sw[v * 4 + j] = w / tot; });
-  
+
     }
 
     // UV cilíndricas alrededor de cada miembro (para las texturas de relieve)
@@ -286,6 +287,20 @@ const PELOS = ['#1b1410', '#2e1f17', '#4a3222', '#0e0e0f', '#5f4630'];
 // Three.js sube cada BufferAttribute una vez. Cada peinado cambia las posiciones
 // pero conserva el resto de los datos de la plantilla de su nivel de detalle.
 const atributosComunes = new WeakMap();
+// Excluir la escultura anterior en ambos LOD, conservando el cuello ponderado.
+function torsoSinCabeza(base){
+  const idx=[], grupos=[];
+  for(const [inicio,largo,mat] of base.grupos){
+    const desde=idx.length;
+    for(let i=inicio;i<inicio+largo;i+=3){
+      const a=base.indice[i],b=base.indice[i+1],c=base.indice[i+2];
+      if(Math.max(base.pos[3*a+1],base.pos[3*b+1],base.pos[3*c+1])>1.556)continue;
+      idx.push(a,b,c);
+    }
+    if(idx.length>desde)grupos.push([desde,idx.length-desde,mat]);
+  }
+  return {index:new THREE.BufferAttribute(new Uint16Array(idx),1),grupos};
+}
 function geometriaJugador(base, colores, local) {
   const g = new THREE.BufferGeometry();
   if (!base.attrs) {
@@ -294,7 +309,7 @@ function geometriaJugador(base, colores, local) {
       comunes = {
         normal: new THREE.BufferAttribute(base.nor, 3), uv: new THREE.BufferAttribute(base.uv, 2),
         skinIndex: new THREE.BufferAttribute(base.si, 4), skinWeight: new THREE.BufferAttribute(base.sw, 4),
-        index: new THREE.BufferAttribute(base.indice, 1),
+        ...torsoSinCabeza(base),
       };
       atributosComunes.set(base.indice, comunes);
     }
@@ -302,7 +317,7 @@ function geometriaJugador(base, colores, local) {
   }
   for (const k of ['position', 'normal', 'uv', 'skinIndex', 'skinWeight']) g.setAttribute(k, base.attrs[k]);
   g.setIndex(base.attrs.index);
-  for (const [a, n, m] of base.grupos) g.addGroup(a, n, m);
+  for (const [a, n, m] of base.attrs.grupos) g.addGroup(a, n, m);
   const col = new Float32Array(base.zona.length * 3);
   colorear(base,colores,local,col);
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -316,19 +331,6 @@ function colorear(base,colores,local,col){
     const c = colores[franja ? Z.DET : base.zona[v]], ao = base.ao[v];
     col[v * 3] = c.r * ao; col[v * 3 + 1] = c.g * ao; col[v * 3 + 2] = c.b * ao;
   }
-}
-
-function geometriaOjo(iris) {
-  const g = new THREE.SphereGeometry(0.0125, 20, 14);
-  const p = g.attributes.position, col = [];
-  const esclera = new THREE.Color('#e8e1d8'), negro = new THREE.Color('#0a0807'), limbo = iris.clone().multiplyScalar(0.45);
-  for (let i = 0; i < p.count; i++) {
-    const a = Math.acos(Math.min(1, p.getZ(i) / 0.0125));      // ángulo desde el frente
-    const c = a < 0.22 ? negro : a < 0.56 ? iris.clone().lerp(limbo, (a - 0.22) / 0.34) : a < 0.62 ? limbo : esclera;
-    col.push(c.r, c.g, c.b);
-  }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  return g;
 }
 
 function texturaNumero(numero, color, borde, nombre) {
@@ -440,13 +442,7 @@ export function crearCuerpo(o) {
   mallas[0].visible = false;
   const base = plantilla(peinado, 0);
 
-  // Ojos, pegados al hueso de la cabeza
-  const IRIS = [C('#4a2c17'), C('#2b1a10'), C('#5b4126'), C('#3b4a2a')][sem % 4];
-  const gOjo = geometriaOjo(IRIS);
-  const pc = POS_HUESO.cabeza;
-  // Los dos ojos son rígidos con respecto al mismo hueso.
-  const par = base.ojos.map(([x,y,z])=>gOjo.clone().translate(x-pc[0],y-pc[1],z-pc[2]));
-  huesos.cabeza.add(new THREE.Mesh(unirPiezas(par),materiales()[OJO_M]));
+  const caras=rostroBlender(sem,mark,piel,pelo,huesos.cabeza);
 
   // Número en la espalda, pegado al hueso del torso
   const gn = new THREE.BufferGeometry();
@@ -479,13 +475,14 @@ export function crearCuerpo(o) {
     num.material.map.dispose();num.material.map=texturaNumero(dorsal,k.detalle,k.camiseta,nombre);
     num.material.needsUpdate=true;
   }
-  return { raiz, cuerpo, mallas, ...huesos, equipar, fase: sem * 2.39996, reloj: 0, guardia: 0 };
+  return { raiz, cuerpo, mallas, caras, ...huesos, equipar, faseOjos: sem * 2.39996, fase: sem * 2.39996, reloj: 0, guardia: 0 };
 }
 
 // Elige el nivel de detalle según la distancia a la cámara principal.
 export function elegirDetalle(c, distancia, fino = true) {
   const cerca = fino && distancia < 16;
   c.mallas[0].visible = cerca; c.mallas[1].visible = !cerca;
+  c.caras[0].visible=cerca; c.caras[1].visible=!cerca;
 }
 
 // Decodifica las mallas precalculadas antes de empezar.
@@ -518,6 +515,10 @@ export function animar(c, e) {
   const dt = e.dt;
   if(!c.reloj)c.guardia=0;
   c.reloj += dt;
+  if(c.caras[0].visible){
+    const faseOjo=(c.reloj+c.faseOjos)%4.1;
+    c.caras[0].morphTargetInfluences[0]=Math.max(0,1-Math.abs(faseOjo-2.2)/.092);
+  }
   const s = Math.min(1, e.vel / 7.6);
   // Respuesta continua al cambio de apoyo. El ángulo cruza ±π sin dar una vuelta entera.
   const yaw=c.raiz.rotation.y;
