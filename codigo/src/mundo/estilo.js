@@ -1,3 +1,4 @@
+import { acabadoPolo } from './polo.js';
 import * as THREE from 'three';
 import { crearCuerpo, animar, elegirDetalle } from './cuerpo.js';
 import { EQUIPOS } from '../config.js';
@@ -52,7 +53,7 @@ export function pintarRed(red,modo){
 // El mapa de tejido y los huesos se conservan. El estampado se proyecta
 // sobre la posición de reposo y se mueve con los vértices de la camiseta.
 export function crearTela(base){
-  const tela=optimizarPiel(base.clone());
+  const tela=acabadoPolo(optimizarPiel(base.clone()));
   const lienzo=document.createElement('canvas');
   lienzo.width=lienzo.height=256;
   const mapa=new THREE.CanvasTexture(lienzo);mapa.colorSpace=THREE.SRGBColorSpace;

@@ -1,5 +1,9 @@
 # LEYENDA 7 · MARK · Lima, Perú
 
+[Ver los videos y las pruebas del juego](https://marksato13.github.io/leyenda-7/demo/)
+
+Los jugadores usan botines con cordones y toperoles, manos con dedos modelados y guantes para los arqueros. El polo conserva la franja, el escudo y los ribetes al moverse. Los videos de la demostración corresponden a la versión anterior al cambio de indumentaria.
+
 ### [Jugar la Final · 1994](https://marksato13.github.io/leyenda-7/#final)
 
 En Chrome o Edge con WebGL 2, elige destino y altura y pulsa **Patear y grabar**. El penal empieza con sol y termina bajo la lluvia. Pragmatic y Holistec presentan la jugada, Anthony Baldoceda aparece en la tribuna, Benchips muestra tus estadísticas y PJG System acompaña el marcador. Si anotas, descarga el video con el relato. **Baggio 1994** abre una interpretación de 13 segundos con MARK. Pulsa **Volver** para regresar al menú principal.

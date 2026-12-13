@@ -1,3 +1,5 @@
+import { indumentaria, coloresKit } from './indumentaria.js';
+import { acabadoPolo } from './polo.js';
 // cuerpo.js — Jugador hecho con código: una malla con piel continua, ropa y esqueleto.
 //
 // El cuerpo y la ropa salen de anatomia.js. La cabeza usa los dos niveles de Blender
@@ -35,6 +37,7 @@ function materiales() {
     new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 }),
   ];
   for(const material of MATERIALES)optimizarPiel(material);
+  acabadoPolo(MATERIALES[0]);
   return MATERIALES;
 }
 const TELA = 0, PIEL_M = 1, PELO_M = 2, BOTA_M = 3, OJO_M = 4;
@@ -58,7 +61,7 @@ const POS_HUESO = {};
 for (const [n, padre, p] of HUESOS) { const b = padre ? POS_HUESO[padre] : [0, 0, 0]; POS_HUESO[n] = [b[0] + p[0], b[1] + p[1], b[2] + p[2]]; }
 
 // Zonas de la superficie. Cada jugador las pinta con sus colores.
-const Z = { PIEL: 0, PELO: 1, CAM: 2, DET: 3, SHORT: 4, SHORT_DET: 5, MEDIA: 6, MEDIA_DET: 7, BOTA: 8, SUELA: 9, CEJA: 10, LABIO: 11, MANO: 12 };
+const Z = { PIEL: 0, PELO: 1, CAM: 2, DET: 3, SHORT: 4, SHORT_DET: 5, MEDIA: 6, MEDIA_DET: 7, BOTA: 8, SUELA: 9, CEJA: 10, LABIO: 11, MANO: 12, ACENTO: 13 };
 const MATERIAL_ZONA = [PIEL_M, PELO_M, TELA, TELA, TELA, TELA, TELA, TELA, BOTA_M, BOTA_M, PIEL_M, PIEL_M, PIEL_M];
 
 // Pesos de piel de una forma en un punto: hueso fijo, mezcla fija o mezcla por altura.
@@ -284,53 +287,31 @@ function plantilla(peinado, nivel) {
 const PIELES = ['#e3b08a', '#c98f68', '#a8724c', '#7f4f33', '#5c3a26'];
 const PELOS = ['#1b1410', '#2e1f17', '#4a3222', '#0e0e0f', '#5f4630'];
 
-// Three.js sube cada BufferAttribute una vez. Cada peinado cambia las posiciones
-// pero conserva el resto de los datos de la plantilla de su nivel de detalle.
-const atributosComunes = new WeakMap();
-// Excluir la escultura anterior en ambos LOD, conservando el cuello ponderado.
-function torsoSinCabeza(base){
-  const idx=[], grupos=[];
-  for(const [inicio,largo,mat] of base.grupos){
-    const desde=idx.length;
-    for(let i=inicio;i<inicio+largo;i+=3){
-      const a=base.indice[i],b=base.indice[i+1],c=base.indice[i+2];
-      if(Math.max(base.pos[3*a+1],base.pos[3*b+1],base.pos[3*c+1])>1.556)continue;
-      idx.push(a,b,c);
-    }
-    if(idx.length>desde)grupos.push([desde,idx.length-desde,mat]);
-  }
-  return {index:new THREE.BufferAttribute(new Uint16Array(idx),1),grupos};
-}
-function geometriaJugador(base, colores, local) {
-  const g = new THREE.BufferGeometry();
-  if (!base.attrs) {
-    let comunes = atributosComunes.get(base.indice);
-    if (!comunes) {
-      comunes = {
-        normal: new THREE.BufferAttribute(base.nor, 3), uv: new THREE.BufferAttribute(base.uv, 2),
-        skinIndex: new THREE.BufferAttribute(base.si, 4), skinWeight: new THREE.BufferAttribute(base.sw, 4),
-        ...torsoSinCabeza(base),
-      };
-      atributosComunes.set(base.indice, comunes);
-    }
-    base.attrs = {position: new THREE.BufferAttribute(base.pos, 3), ...comunes};
-  }
-  for (const k of ['position', 'normal', 'uv', 'skinIndex', 'skinWeight']) g.setAttribute(k, base.attrs[k]);
-  g.setIndex(base.attrs.index);
-  for (const [a, n, m] of base.attrs.grupos) g.addGroup(a, n, m);
-  const col = new Float32Array(base.zona.length * 3);
-  colorear(base,colores,local,col);
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.2);
+function geometriaJugador(base,colores,local,nivel,guantes,sem){
+  const modelo=indumentaria(base,nivel,guantes,IDX,Z);
+  coloresKit(colores,Z,sem);
+  const g=new THREE.BufferGeometry(),a=modelo.atributos;
+  if(!modelo.posiciones.has(base.pos))modelo.posiciones.set(base.pos,new THREE.BufferAttribute(modelo.pos.slice(),3));
+  g.setAttribute('position',modelo.posiciones.get(base.pos));
+  for(const k of ['normal','uv','skinIndex','skinWeight'])g.setAttribute(k,a[k]);
+  g.setIndex(a.index);
+  for(const [i,n,m] of a.grupos)g.addGroup(i,n,m);
+  for(const [k,n] of [['color',3],['ribete7',4],['piel7',3]])g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(n*modelo.zona.length),n));
+  g.userData.partes=modelo.partes;
+  colorear(modelo,colores,local,g);
+  g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.9,0),1.2);
   return g;
 }
-function colorear(base,colores,local,col){
-  for (let v = 0; v < base.zona.length; v++) {
-    const x=base.pos[3*v], y=base.pos[3*v+1], z=base.pos[3*v+2];
-    const franja = local && base.zona[v]===Z.CAM && z>.04 && Math.abs(x)<.17 && Math.abs(x+.69*(y-1.22))<.054;
-    const c = colores[franja ? Z.DET : base.zona[v]], ao = base.ao[v];
-    col[v * 3] = c.r * ao; col[v * 3 + 1] = c.g * ao; col[v * 3 + 2] = c.b * ao;
+function colorear(base,colores,local,g){
+  const {color,ribete7,piel7}=g.attributes;
+  for(let i=0;i<base.zona.length;i++){
+    const c=colores[base.zona[i]],ao=base.ao[i];
+    color.setXYZ(i,c.r*ao,c.g*ao,c.b*ao);
+    const d=colores[Z.DET],p=colores[base.pos[3*i+1]<1.02?Z.SHORT:Z.PIEL];
+    ribete7.setXYZW(i,d.r*ao,d.g*ao,d.b*ao,base.polo[i]?(local?1:-1):0);
+    piel7.setXYZ(i,p.r*ao,p.g*ao,p.b*ao);
   }
+  color.needsUpdate=ribete7.needsUpdate=piel7.needsUpdate=true;
 }
 
 function texturaNumero(numero, color, borde, nombre) {
@@ -428,7 +409,7 @@ export function crearCuerpo(o) {
   // Dos mallas sobre el mismo esqueleto: fina (cerca) y liviana (lejos)
   const mallas = [0, 1].map((nivel) => {
     const base = plantilla(peinado, nivel);
-    const m = new THREE.SkinnedMesh(geometriaJugador(base, colores, local), materiales());
+    const m = new THREE.SkinnedMesh(geometriaJugador(base,colores,local,nivel,!!o.guantes,sem), materiales());
     m.castShadow = true;
     m.customDepthMaterial=sombraPiel;
     unirSombras(m);
@@ -469,7 +450,7 @@ export function crearCuerpo(o) {
     colores[Z.MEDIA].set(k.medias);colores[Z.MEDIA_DET].set(k.detalle);
     mallas.forEach((m,n)=>{
       const src=plantilla(peinado,n),attr=m.geometry.attributes.color;
-      colorear(src,colores,local,attr.array);
+      colorear(indumentaria(src,n,!!o.guantes,IDX,Z),colores,local,m.geometry);
       attr.needsUpdate=true;
     });
     num.material.map.dispose();num.material.map=texturaNumero(dorsal,k.detalle,k.camiseta,nombre);
