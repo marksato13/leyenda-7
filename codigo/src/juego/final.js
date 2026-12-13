@@ -33,7 +33,8 @@ export function montarFinal(){
  const ruta={foto:'./assets/anthony.png',intro:RELATOS.anuncio||'./assets/anuncio.mp3',gol:RELATOS.benchips||'./assets/benchips.mp3'};
  const imagen=url=>{const img=new Image();img.src=url;return img};
  const marca=(nombre,file)=>imagen(PATROCINADORES.find(p=>p.nombre===nombre)?.imagen||'./logos/'+file);
- let web,scene,cam,sol,j,g,b,tifo,imgs,frame,ac,salida,rec,archivo,activo=false,stats={g:0,f:0};
+ let web,scene,cam,sol,relleno,j,g,b,tifo,imgs,frame,ac,salida,rec,archivo,activo=false,stats={g:0,f:0};
+ const foco=new THREE.Vector3();
  const clips=new Map(), voces=new Set(), avisoInicial=status.textContent;
  let turno=0, estadioListo=false,encoder;
  function listo(video){
@@ -75,7 +76,8 @@ export function montarFinal(){
   web=new THREE.WebGLRenderer({antialias:true});web.setSize(1280,720);web.toneMapping=THREE.ACESFilmicToneMapping;web.toneMappingExposure=.85;
   scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(36,16/9,.05,3500);
   sol=new THREE.DirectionalLight(0xffedcf,3);sol.position.set(-42,30,-26);
-  scene.add(sol,new THREE.HemisphereLight(0xd7eaff,0x8d926c,1.1));crearEstadio(scene,web,sol.position,CANCHA11);
+  relleno=new THREE.DirectionalLight(0xfff4e7,0);relleno.position.set(5,4,2);
+  scene.add(sol,relleno,new THREE.HemisphereLight(0xd7eaff,0x8d926c,1.1));crearEstadio(scene,web,sol.position,CANCHA11);
   scene.background=new THREE.Color('#91abbf');
   function jugador(arquero){
    const color=arquero?'#f4a92e':'#f8f8ef';
@@ -109,6 +111,39 @@ export function montarFinal(){
   caja(x,y,w,h,'white');const s=Math.min((w-12)/im.width,(h-8)/im.height);
   ctx.drawImage(im,x+(w-im.width*s)/2,y+(h-im.height*s)/2,im.width*s,im.height*s);
  }
+ // Los planos son los mismos en el juego y al exportar cada cuadro del gol.
+ // La cámara se sitúa respecto a la raíz y apunta a la altura real de la cabeza.
+ function enfocar(angulo,distancia,altura,objetivo,desfase=0){
+  const {x,z}=j.raiz.position, seno=Math.sin(angulo),coseno=Math.cos(angulo);
+  cam.position.set(x+distancia*seno,altura,z+distancia*coseno);
+  cam.lookAt(x+desfase*coseno,objetivo,z-desfase*seno);
+  relleno.intensity=2.25;
+ }
+ function encuadrar(t,hist,u){
+  relleno.intensity=0;
+  if(hist&&t<1.54){
+   enfocar(1-.36*t,.985-.054*t,.21,.113);
+  }else if((hist&&t<3.45)||(!hist&&t>2.20&&t<3.70)){
+   const k=t-(hist?1.54:2.20);
+   const y=j.cabeza.getWorldPosition(foco).y;
+   enfocar(.77+.17*k,1.57-.09*k,y+.061,y-.102,.055);
+  }else if(u<=.82){
+   // Mantener pie, balón, arquero y travesaño a la vista durante todo el tiro.
+   const avance=clamp((t-2)/3),fin=clamp((u-.75)/2);
+   cam.position.set(28+5*avance+11.3*fin,2.27-.34*avance-.18*fin,.45+1.3*avance+2.75*fin);
+   cam.lookAt(48-6*fin,1.44-.29*fin,0);
+  }else{
+   const corte=hist?3.05:2.57;
+   if(u<corte){
+    const k=clamp((u-.82)/1.74);
+    enfocar(.91-.47*k,5.50-.40*k,1.19,1.01);
+   }else{
+    const k=clamp((u-corte)/(hist?3.15:2.37));
+    const y=j.cabeza.getWorldPosition(foco).y;
+    enfocar(.20+.34*k,1.93-.34*k,y+(hist?-.19:.01),y-.113,.024);
+   }
+  }
+ }
  function pintar(t,hist,z,y,dir,gol,dt,previa=stats){
   const impacto=hist?6.7:5.3, u=t-impacto, vuelo=.49, v=Math.max(0,u), lluvia=hist?0:clamp((t-1.45)/2);
   const carrera=clamp((u+1.45)/1.45),salto=clamp((u+.03)/.48)*(1-clamp((u-1)/.5));
@@ -124,9 +159,7 @@ export function montarFinal(){
     Math.max(.11,.11+(y-.11)*f+4.905*vuelo*vuelo*f*(1-f)-(gol||parada?4.9*rebote*rebote:0)),z*f);
   b.rotation.z=-v*22;
   for(const o of [j.raiz,g.raiz,b])o.userData.sombra.position.set(o.position.x,.017,o.position.z);
-  const avance=clamp((t-2)/3),fin=clamp((u-.75)/2);
-  cam.position.set(28+5*avance+11.3*fin,2.27-.34*avance-.18*fin,.45+1.3*avance+2.75*fin);
-  cam.lookAt(48-6*fin,1.44-.29*fin,0);
+  encuadrar(t,hist,u);
   const pos=tifo.geometry.attributes.position;
   for(let a=0;a<pos.count;a++)pos.setZ(a,.09*Math.sin(pos.getX(a)*3+t*3+pos.getY(a)));
   pos.needsUpdate=true;
