@@ -1,0 +1,150 @@
+/* Tiro libre. Las alas quedan al alcance de los pulgares y liberan el centro. */
+#libre{
+  --ala:clamp(148px,21vw,222px);
+  --tablero:clamp(52px,9vh,82px);
+  display:grid;
+  grid-template-columns:var(--ala) minmax(0,1fr) var(--ala);
+  grid-template-areas:"mira centro balon";
+  align-items:end;
+  gap:8px;
+  width:min(1190px,calc(100% - max(16px,env(safe-area-inset-left) * 2,env(safe-area-inset-right) * 2)));
+  max-width:none;
+  bottom:max(8px,env(safe-area-inset-bottom));
+  pointer-events:none;
+  background:none;
+  padding:0;
+  font-size:14px;
+  font-variant-numeric:tabular-nums;
+  line-height:1.18;
+  user-select:none;
+  -webkit-user-select:none;
+}
+#libre .ala,#libre .centralLibre{
+  min-width:0;
+  padding:10px;
+  pointer-events:auto;
+  background:#101b30f2;
+  border:1px solid #ffffff30;
+  border-radius:12px;
+  box-shadow:0 4px 15px #06141b36;
+}
+#libre .centralLibre{grid-area:centro}
+#libre .ala{grid-area:mira;font-size:12px;font-weight:700;text-align:left;padding-bottom:4px}
+#libre .balonLibre{grid-area:balon}
+#libre .ala .objetivo,#libre .ala .campo{
+  display:block;
+  position:static;
+  padding:0;
+  background:none;
+  margin-bottom:10px;
+  font-size:inherit;
+}
+#libre .ala b{float:right;color:var(--acento)}
+#libre .ala label{display:block}
+#libre .objetivo #blanco,#libre #cancha{
+  width:100%;
+  height:var(--tablero);
+  margin:7px 0 0;
+  box-sizing:border-box;
+  touch-action:none;
+}
+#libre #blanco{background-color:#263951;border-width:2px 2px 1px}
+#libre #cancha{
+  background:repeating-linear-gradient(0deg,#317660 0 14px,#2b6955 14px 28px);
+  border-radius:3px;
+}
+#libre #cancha:before{height:18%}
+#libre #cancha i,#libre #blanco i{
+  width:14px;
+  height:14px;
+  z-index:1;
+  box-shadow:0 1px 5px #0009,0 0 0 4px #ffffff20;
+  pointer-events:none;
+}
+#libre :is(#blanco,#cancha):active{outline:2px solid var(--acento);outline-offset:1px}
+#libre :is(#blanco,#cancha):active i{box-shadow:0 0 0 9px #ffffff45,0 0 0 10px #ffe6aa}
+#libre input{
+  display:block;
+  width:100%;
+  height:36px;
+  margin:0;
+  padding:0;
+  background:transparent;
+  appearance:none;
+  touch-action:none;
+  cursor:ew-resize;
+}
+#libre input::-webkit-slider-runnable-track{height:6px;background:#718299;border-radius:4px}
+#libre input::-moz-range-track{height:6px;background:#718299;border-radius:4px}
+#libre input::-webkit-slider-thumb{
+  appearance:none;
+  width:24px;height:24px;margin-top:-9px;
+  border:3px solid #fff;border-radius:50%;background:var(--rojo);
+}
+#libre input::-moz-range-thumb{
+  width:18px;height:18px;
+  border:3px solid #fff;border-radius:50%;background:var(--rojo);
+}
+#libre .filaLibre,#libre .accionesLibre{display:flex;align-items:center;gap:6px}
+#libre .filaLibre{margin-bottom:6px}
+#libre output{flex:1;margin:0;letter-spacing:-.01em}
+#libre .accionesLibre button,#libre .filaLibre select{
+  margin:0;
+  padding:4px 7px;
+  min-height:44px;
+  min-width:0;
+  border-radius:7px;
+  touch-action:manipulation;
+  font-weight:700;
+}
+#libre .accionesLibre button{flex:1}
+#libre .filaLibre select{max-width:49%;min-height:36px}
+#libre .accionesLibre button:first-child{background:#ca1435}
+#libre .accionesLibre button:active{background:#fff;color:var(--azul)}
+#libre small{font-size:12px}
+#libre.lanzado .ala,#libre.lanzado small,#libre.lanzado button:disabled{display:none}
+#libre.lanzado .resumen{
+  position:static;
+  transform:none;
+  white-space:normal;
+  width:auto;
+  padding:6px;
+  margin-bottom:6px;
+  font-size:12px;
+  line-height:1.3;
+}
+body.conTacto #libre button span,body.conTacto #libre small{display:none}
+@media (max-width:1040px),(max-height:550px),(pointer:coarse){
+  #libre{gap:5px;font-size:12px}
+  #libre .ala,#libre .centralLibre{padding:7px}
+  #libre .ala{padding-bottom:2px;font-size:11px}
+  #libre .accionesLibre button,#libre .filaLibre select{font-size:12px;padding:3px}
+  #libre small,#libre button span{display:none}
+}
+@media (max-width:680px) and (orientation:portrait){
+  #libre{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-areas:"mira balon" "centro centro";
+    --tablero:clamp(44px,7.2vh,72px);
+  }
+  #libre .ala{font-size:clamp(10px,3vw,13px)}
+}
+@media (orientation:landscape) and (max-height:550px){
+  #libre{--ala:clamp(128px,22vw,210px);--tablero:clamp(42px,14vh,64px)}
+  #libre .ala .objetivo,#libre .ala .campo{margin-bottom:7px}
+  #libre.lanzado .centralLibre{grid-column:1/-1;justify-self:center;width:min(540px,100%)}
+}
+@media (max-width:680px) and (orientation:landscape){
+  #libre{--ala:23vw;gap:3px}
+  #libre .ala,#libre .centralLibre{padding:4px;font-size:10px}
+  #libre .accionesLibre button,#libre .filaLibre select{font-size:10px;padding:1px}
+  #libre .accionesLibre,#libre .filaLibre{gap:2px}
+}
+@media (max-width:680px) and (orientation:portrait) and (max-height:720px){
+  #libre{--tablero:44px;bottom:max(3px,env(safe-area-inset-bottom))}
+  #libre .centralLibre,#libre .ala{padding:4px}
+  #libre .ala .campo,#libre .ala .objetivo,#libre .filaLibre{margin-bottom:4px}
+  #libre input{height:30px}
+  #libre .accionesLibre button{min-height:39px}
+  #libre .filaLibre select{min-height:32px}
+}

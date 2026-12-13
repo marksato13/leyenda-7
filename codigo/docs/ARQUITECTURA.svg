@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1040" viewBox="0 0 1440 1040" role="img" aria-labelledby="titulo detalle">
+<title id="titulo">Arquitectura de LEYENDA 7</title>
+<desc id="detalle">El juego y el Estudio comparten el modelo de balón y Three.js local. El exportador empaqueta cada entrada como HTML autónomo. Los videos locales permanecen en el navegador.</desc>
+<defs>
+<pattern id="rayas" width="17" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(23)"><rect width="6" height="17" fill="#fff" opacity=".18"/></pattern>
+<marker id="flecha" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3 0 6" fill="none" stroke="#ac1430" stroke-width="1.3"/></marker>
+<style>text{font:21px 'Segoe UI',Arial,sans-serif;fill:#17202f}.t{font-size:32px;font-weight:800;letter-spacing:-1px}.cap{font-size:16px;letter-spacing:2px;font-weight:bold}.rojo{fill:#ba1230}.w{fill:white}.sub{font-size:19px;fill:#4e5869}.mono{font:bold 19px Consolas,monospace}.line{fill:none;stroke:#ac1430;stroke-width:3;marker-end:url(#flecha)}</style>
+</defs>
+<rect width="1440" height="1040" fill="#f5f3ee"/>
+<path fill="#151f31" d="M0 0H1440V142H0Z"/>
+<path fill="#c31736" d="M1110 0H1440V142H1050Z"/>
+<path fill="url(#rayas)" d="M1120 0H1180L1120 142H1060Z"/>
+<text x="62" y="48" class="cap w">LEYENDA 7  /  ARQUITECTURA</text>
+<text x="60" y="108" class="w" style="font-size:52px;font-weight:800;letter-spacing:-2px">Dos aplicaciones, una física del balón</text>
+<text x="1255" y="72" text-anchor="middle" class="w" style="font:italic 900 48px Arial">MARK</text>
+<text x="1255" y="104" text-anchor="middle" class="cap w">LIMA, PERÚ</text>
+<g fill="white" stroke="#d5d4d1"><rect x="60" y="184" width="630" height="258" rx="12"/><rect x="750" y="184" width="630" height="258" rx="12"/></g>
+<g class="rojo"><rect x="60" y="206" width="7" height="40"/><rect x="750" y="206" width="7" height="40"/></g>
+<text x="92" y="236" class="t">Partido 7 × 7 y 11 × 11</text><text x="782" y="236" class="t">Estudio de escenas</text>
+<text x="92" y="271" class="mono rojo">index.html → src/main.js</text><text x="782" y="271" class="mono rojo">estudio.html → src/estudio.js</text>
+<path stroke="#e1dfdb" d="M92 294H658M782 294H1348"/>
+<text x="92" y="332">Vestuario → titulares, formación, rival y carta</text>
+<text x="92" y="368">2D Arcade · Táctica · 3D → repeticiones</text>
+<text x="92" y="404">Carrera ↔ JSON local · Barrio · Copa en Blender</text>
+<text x="782" y="332">Video local → sincronización y marcas</text>
+<text x="782" y="368">Proyección → ajuste de 6 escenas y error en píxeles</text>
+<text x="782" y="404">IndexedDB → proyectos locales, JSON v2 y PNG</text>
+<path class="line" d="M375 443V492"/><path class="line" d="M1065 443V492"/>
+<rect x="60" y="500" width="1320" height="130" rx="12" fill="#162034"/>
+<text x="92" y="539" class="cap w">NÚCLEO COMPARTIDO</text>
+<text x="92" y="591" class="t w">Balón · 120 Hz</text>
+<text x="386" y="554" class="w">Gravedad, giro, arrastre, bote y rodadura</text>
+<text x="386" y="592" class="w mono">src/motor/fisica.js  +  src/config.js</text>
+<path stroke="#586377" d="M920 522V608"/>
+<text x="966" y="554" class="w">Three.js r170 local</text><text x="966" y="592" class="w">Geometría y proyección</text>
+<path class="line" d="M720 630V679"/>
+<rect x="60" y="687" width="1320" height="82" fill="#c31736" rx="10"/>
+<text x="93" y="738" class="t w">node exportar.mjs</text>
+<text x="468" y="736" class="w">Integra código, mallas, logos y audio aprobado. Las tomas permanecen en privado.</text>
+<path class="line" d="M375 769V818"/><path class="line" d="M1065 769V818"/>
+<g fill="#fff" stroke="#d5d4d1"><rect x="60" y="826" width="630" height="103" rx="10"/><rect x="750" y="826" width="630" height="103" rx="10"/></g>
+<text x="92" y="872" class="t">TiroLibre.html</text><text x="782" y="872" class="t">EstudioEscenas.html</text>
+<text x="92" y="906" class="sub">Teclado, tacto y mando · captura local en WebM</text><text x="782" y="906" class="sub">Videos propios sin red. YouTube requiere conexión.</text>
+<text x="60" y="990" class="sub">Los ZIP individuales abren por index.html. Entrega-Git.zip reúne juego, Estudio y fuentes. TiroLibre.html conserva el acceso original.</text>
+</svg>

@@ -1,0 +1,57 @@
+/* Controles de la portada y ajustes en pausa */
+.palanca.cubriendo7::after,.palanca.corre.cubriendo7::after{content:'Cubrir';color:#ffe58f}
+.contenido footer{gap:10px;line-height:1.25}
+.contenido footer #cargando{flex:1;min-width:0}
+#instrucciones,#personalizar7{font:inherit;white-space:nowrap;min-height:38px}
+#instrucciones{color:var(--azul)}
+#personalizar7{padding:5px 10px;border:1px solid #bd122d88;border-radius:5px;background:var(--papel);color:var(--rojo);font-weight:800}
+#personalizar7:hover{background:var(--rojo);color:white}
+body:not(.menu,.conTacto) #tactil.enPausa[hidden]{display:block!important}
+body:not(.conTacto) #descanso :is(.textoTacto7,#manoT){display:none}
+#descanso{max-height:95dvh;overflow:auto}
+#descanso #ajustarT{background:#fff1dd;color:#151f31}
+#controles7{padding:0;border:none;background:var(--papel);color:var(--azul);width:min(520px,96vw);max-width:100%;max-height:96dvh;border-radius:10px;box-shadow:0 26px 100px #01061966;font:15px/1.35 system-ui}
+#controles7::backdrop{background:#050912c9}
+#controles7 form{display:flex;flex-direction:column;max-height:96dvh}
+#controles7 :is(header,footer){display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 22px}
+#controles7 header{background:var(--azul);color:var(--tinta);border-left:7px solid var(--rojo)}
+#controles7 header small{font:800 11px system-ui;letter-spacing:.14em;color:var(--acento)}
+#controles7 h2{font:italic 900 clamp(21px,4vh,29px)/1.15 system-ui;margin:2px 0 0;letter-spacing:-.05em}
+#controles7 p{margin:0;padding:12px 22px;background:#f6dfc4;color:var(--azul);font-size:13px}
+#controles7 p b{color:#a00823}
+#controles7 button,#controles7 select{min-height:42px;border-radius:5px;color:inherit;padding:5px 12px;border:1px solid #151f3144;font:700 14px system-ui;cursor:pointer}
+#controles7 .cerrar7{font-size:25px;line-height:1;min-width:42px;border-color:#ffffff40;background:transparent}
+#controles7 .opciones7{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 22px}
+#controles7 .opciones7>div{display:grid;grid-template-columns:1fr 46%;gap:5px 10px;align-items:center;padding:11px 0}
+#controles7 .opciones7>div+div,#controles7 footer{border-top:1px solid #151f312b}
+#controles7 label{font-weight:800;letter-spacing:-.025em}
+#controles7 select{background:#fffaf3;min-width:0;padding:5px 6px}
+#controles7 .opciones7 small{grid-column:1/-1;font-size:13px;color:#444653}
+#controles7 .sonido7{padding:13px 0 10px;border-bottom:1px solid #151f312b}
+#controles7 .sonido7>div{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-bottom:7px}
+#controles7 .sonido7 b{font-size:17px;letter-spacing:-.025em}
+#controles7 .sonido7 small{display:block}
+#controles7 #oirGol7{background:var(--rojo);color:white;min-width:96px;padding:8px 10px;font:800 14px system-ui}
+#controles7 #oirGol7:disabled{opacity:.55}
+#controles7 .sonido7 label{display:grid;grid-template-columns:6em minmax(64px,1fr) 3.5em;gap:5px;align-items:center}
+#controles7 .sonido7 input{accent-color:var(--rojo);min-width:0;width:100%;height:33px;margin:0;cursor:pointer;touch-action:pan-y}
+#controles7 .sonido7 output{text-align:right;font-variant-numeric:tabular-nums;color:#9e0d28}
+#controles7 .predeterminado7{background:transparent}
+#controles7 [type=submit]{background:var(--rojo);color:white;padding-inline:24px}
+#controles7 button:hover{filter:brightness(1.16)}
+#controles7 :focus-visible{outline:3px solid #3686cc;outline-offset:1px}
+@media(max-width:520px),(max-height:525px){
+  #controles7 :is(header,footer){padding:8px 12px}
+  #controles7 .opciones7{padding:0 12px}
+  #controles7 p{padding:8px 12px;font-size:12px}
+  #controles7 .opciones7>div{grid-template-columns:1fr minmax(137px,48%);gap:4px 6px;padding:8px 0}
+  #controles7 label{font-size:14px}
+  #controles7 select,#controles7 footer button{font-size:13px;padding-inline:6px}
+  .contenido footer{gap:6px}
+  #personalizar7{padding-inline:6px}
+}
+@media(max-height:500px){
+  #controles7 p,#controles7 header small{display:none}
+  #controles7 h2{font-size:21px}
+  #controles7 .opciones7>div{grid-template-columns:1fr 42%}
+}

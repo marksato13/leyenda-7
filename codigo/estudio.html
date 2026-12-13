@@ -1,0 +1,59 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estudio de escenas · LEYENDA 7</title>
+<style>
+:root{--red:#c31736;--ink:#151f31;--muted:#52627a;--line:#cdd5df;--font:Impact,Haettenschweiler,"Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+body{background:#f0f3f7;color:var(--ink);font:14px/1.4 "Segoe UI",system-ui,sans-serif;margin:0}
+article{max-width:1480px;width:95vw;margin:0 auto 30px}
+header,section,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{background:var(--ink);color:white;padding:12px max(2.5vw,50vw - 740px);border-bottom:4px solid var(--red);gap:18px}
+h1{font:italic 27px var(--font);text-transform:uppercase;letter-spacing:.5px;margin:0 auto 0 0}
+header b{background:var(--red);padding:3px 11px;transform:skew(-8deg);font:24px var(--font);letter-spacing:1px}
+header span,small{font-size:13px;color:var(--muted)}
+header span{color:#e4e9f2;font-weight:600}header span:first-of-type{padding-right:18px;border-right:1px solid #647083}
+nav{padding:16px 0}
+section{margin:9px 0}
+button,label,input,select,a{font:600 14px "Segoe UI",system-ui,sans-serif;background:white;border:1px solid var(--line);color:var(--ink);border-radius:6px;cursor:pointer;padding:8px 12px;max-width:100%;min-height:37px}
+a{color:var(--red)}
+button:hover,label:hover,select:hover{border-color:var(--red);box-shadow:0 1px 4px #151f3118}
+:focus-visible,label:focus-within{outline:3px solid #3983d9;outline-offset:2px}
+label input{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0}
+.go,#adv{background:var(--red);color:white;border-color:var(--red)}
+.go:hover,#adv:hover{background:#a0112c}
+#play,#sync{background:var(--ink);color:white;border-color:var(--ink)}
+#play{min-width:126px}
+#clips{max-width:200px}
+#url{min-width:140px;flex:1;cursor:text;margin-left:6px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+main>*{min-width:0;position:relative;background:var(--ink);border-radius:9px;overflow:hidden}
+video,canvas,iframe{display:block;width:100%;aspect-ratio:var(--ratio,16/9);border:none}
+iframe{position:absolute;inset:0;pointer-events:none}
+#ref{position:absolute;inset:0;cursor:crosshair}
+#sim{cursor:move;touch-action:none}
+#line{display:block;width:100%;margin:0;accent-color:var(--red);padding:0;min-height:18px}
+#marks{height:15px;aspect-ratio:auto;border-radius:3px}
+.stack{grid-template-columns:1fr;max-width:65vw;margin:auto}
+.diff>*{grid-area:1/1}
+.diff #sim{mix-blend-mode:difference;pointer-events:none}
+.diff{grid-template-columns:1fr;max-width:70vw;margin:auto}
+aside,footer{background:white;border:1px solid var(--line);padding:4px 14px 12px;border-radius:10px;margin-top:12px}
+#msg{margin-right:auto;font-weight:600}
+#time,pre{font:600 14px/1.5 Consolas,monospace}
+#time{color:var(--red)}
+pre{white-space:pre-wrap;background:#eef2f8;padding:8px;margin:8px 0 0}
+#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+#controls label{display:block;padding:5px;border:none;font-size:13px}
+#controls input{position:static;display:block;width:100%;height:16px;accent-color:var(--red);opacity:1;margin:3px 0 0}
+@media(max-width:800px){main{grid-template-columns:1fr}header span{display:none}header{gap:8px}h1{font-size:20px}nav{padding:8px 0}button,label,input,select{font-size:13px;padding:7px}}
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script></head>
+<body>
+<header><b>MARK</b><span>Lima, Perú</span><h1>Estudio de escenas</h1><span>LEYENDA 7 &nbsp; / &nbsp; MARK · PERÚ</span><button id="adv" aria-expanded="false">Modo avanzado</button></header>
+<article>
+<nav><button id="demo">Ejemplo de tiro</button><label class="go">＋ Video local<input id="file" type="file" accept="video/*" multiple></label><select id="clips" aria-label="Videos"><option value="">Sin video</option></select><input id="url" placeholder="Enlace de YouTube"><button id="yt">Abrir enlace</button><button id="sync">Sincronizar</button><button id="stop">Cancelar</button></nav>
+<main><div><video id="v" playsinline></video><canvas id="ref"></canvas></div><canvas id="sim"></canvas></main>
+<footer><section><output id="msg" aria-live="polite">Prueba el ejemplo de tiro o abre un video local.</output><b id="time"></b></section>
+<canvas id="marks" width="1200" height="15"></canvas><input id="line" aria-label="Tiempo" type="range" min="0" max="12" step=".001" value="7">
+<section><button id="play">▶ Reproducir</button><select id="rate" aria-label="Velocidad"><option value="1">1×</option><option value="0.5">0,5×</option><option value="0.25">0,25×</option></select><button id="back">−0,1 s</button><button id="next">+0,1 s</button><button class="go" id="now">⚡ AHORA</button><button id="repeat">Repetir la patada</button><small>A o Enter · Corrección de reacción −0,18 s</small></section>
+</footer><aside hidden><section><select id="scene" aria-label="Escena"></select><select id="target" aria-label="Blanco"></select><select id="layout" aria-label="Comparación"><option value="">Lado a lado</option><option value="stack">Apilada</option><option value="diff">Diferencia</option></select><button id="undo">Deshacer marca</button><button id="fit" class="go">Entrenar</button><button id="camera">Copiar cámara</button><button id="json">JSON v2</button><label>Importar<input type="file" id="restore" accept=".json"></label><button id="png">PNG</button></section>
+<small>Marca el blanco en el video. Arrastra el modelo para girar, Mayús para desplazar, rueda para acercar y Alt + rueda para ajustar el lente.</small><div id="controls"></div><pre id="info"></pre></aside></article>
+<script type="module" src="./src/estudio.js"></script></body></html>

@@ -1,0 +1,119 @@
+#portada .modos{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#portada .modos :is(#partida,#continuar,#modos){grid-column:1/-1}
+#portada .modos :is(#vestuario,#practica,#modos){font-size:clamp(15px,2.2vh,23px);padding:.95vh 1vw}
+#portada #modos{background:#fff6e6a6;color:var(--azul);border:1px solid #18263955}
+#portada #modos span{display:flex;gap:12px;align-items:center}
+#portada .modos :is(#vestuario,#practica) small{font-size:clamp(10px,1.42vh,14px)}
+#portada .filaVista{display:flex;width:92%;justify-content:space-between;align-items:center;margin:0 0 1.8vh;gap:6px}
+#portada .filaVista{container-type:inline-size}
+:is(#dimension,#formato7){display:flex;align-items:center;isolation:isolate;padding:3px;background:#f8f1e5;border:1px solid #1826394a;border-radius:7px}
+:is(#dimension,#formato7) button{min-width:54px;min-height:34px;padding:4px 10px;color:var(--azul);font:900 15px system-ui;border:0;background:transparent;border-radius:4px;cursor:pointer;touch-action:manipulation}
+:is(#dimension,#formato7) button[aria-pressed=true]{background:var(--azul);color:white;box-shadow:inset 0 -3px 0 var(--rojo)}
+:is(#dimension,#formato7) button:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
+:is(#dimension,#formato7) button:disabled{cursor:default;opacity:.45}
+#juego canvas[hidden],body.plano7 #dir,body.plano7:has(#libre:not([hidden])) #vistaT{display:none!important}
+body.sinGPU7 .atajoPlano{display:none}
+@media(min-width:1051px){body.plano7:not(.conTacto) #pistaJ{bottom:105px}}
+@media(max-width:480px) and (orientation:portrait){body.plano7.conTacto #pistaJ{top:auto;bottom:calc(128px + 4vh);font-size:11px;padding:3px 8px}}
+@media(max-width:380px) and (max-height:640px) and (orientation:portrait){
+  body #portada .contenido{gap:9px;padding-top:27vh;padding-bottom:1.2vh}
+  body #portada .modos{gap:5px}
+  body #portada .firma{padding:4px}
+}
+@media(min-width:1051px){body #portada .filaVista{padding-top:6px}}
+body.plano7 #nivel{opacity:.55}
+:is(#dimension,#formato7) button{white-space:nowrap;min-width:0;padding:4px 9px;font-size:14px}
+@media(max-width:560px),(max-height:480px){:is(#dimension,#formato7) button{padding:3px 6px;font-size:12px}}
+
+#formato7 button{padding-inline:clamp(6px,3cqw,15px)}
+#formato7 button[aria-pressed=true]{background:var(--rojo);box-shadow:inset 0 -3px 0 #811129}
+body.arcade7:not(.conTacto) #pistaJ{bottom:68px}
+body.arcade7 .marcador,body.arcade7 .reloj,body.arcade7 #pistaJ{font-family:Consolas,monospace;font-weight:900}
+body.arcade7 .marcador{box-shadow:0 3px 0 #0a1729}
+body.arcade7:not(.conTacto) #mapa{max-width:142px;background:#083636ba}
+body:not(.plano7) .atajoPlano{display:inline-flex;align-items:center;gap:4px}
+@media(max-width:750px),(max-height:510px){#portada .filaVista{width:100%;margin-bottom:8px}:is(#dimension,#formato7) button{min-width:46px;padding:1px 6px;min-height:30px}}
+@media(max-height:435px){#portada .filaVista{margin-bottom:4px}:is(#dimension,#formato7){padding:1px}:is(#dimension,#formato7) button{min-height:26px;font-size:14px}}
+#portada #ajustes{margin-top:1.6vh}
+#portada .modos button{min-height:43px}
+#portada #continuar{font-size:16px;background:#29405a;padding:6px 15px}
+#portada .modos button:focus-visible{outline-color:#16477a}
+.copa7{border:0;color:#122037;background:#fff4df;padding:0;width:min(720px,95vw);max-width:96vw;max-height:95dvh;border-radius:9px;overflow:auto;box-shadow:0 14px 80px #07132677}
+.copa7::backdrop{background:#071323c7}
+.cabCopa{display:flex;align-items:center;gap:19px;padding:10px 19px;color:#fff7e4;background:#152138;position:sticky;top:0;z-index:2}
+.cabCopa i{font:bold italic 19px 'Arial Black',system-ui;letter-spacing:-1px}
+.cabCopa span,.rotulo7{font-size:12px;text-transform:uppercase;font-weight:800;letter-spacing:.09em}
+.copa7 button,.copa7 select,#pre7 button{font:700 14px system-ui;color:white;background:#192842;border-radius:5px;padding:10px 13px;min-height:42px;border:none}
+.copa7 button:hover,#pre7 button:hover{filter:brightness(1.2)}
+.cabCopa button{margin-left:auto;font:23px/1 Arial;min-width:42px;background:#293b55}
+.salonInterior{display:grid;grid-template-columns:42% 58%}
+.form7{padding:22px 23px 18px;background:#132238;color:white}
+#campo7{height:305px;margin:15px 0;position:relative;background:repeating-linear-gradient(0deg,#1b6c4d 0 30px,#1f7657 30px 60px);border:2px solid #ffffff9c;isolation:isolate}
+#campo7:before,#campo7:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:0;width:100%;border-top:1px solid #fff9;z-index:-1}
+#campo7:after{width:62px;height:62px;border:1px solid #fff9;border-radius:100%}
+#campo7 button{position:absolute;transform:translate(-50%,-50%);width:42px;min-height:42px;border-radius:50%;border:2px solid white;background:#ba1232;box-shadow:0 3px 6px #0005}
+#campo7.once7 button{width:36px;min-height:36px;padding:0}
+@container (max-width:380px){
+ :is(#dimension,#formato7) button{min-width:38px;padding-inline:6px;font-size:12px}
+}
+@container (max-width:315px){
+ #vista2 span{display:none}
+ :is(#dimension,#formato7) button{min-width:34px;font-size:12px;padding-inline:5px}
+}
+@container (max-width:268px){
+ #formato7 span{font-size:0}
+ #formato7 span::after{content:'v';font-size:11px}
+ :is(#dimension,#formato7) button{min-width:30px;font-size:11px;padding-inline:4px}
+}
+@media(max-width:600px),(max-height:480px){#campo7.once7 button{width:29px;min-height:29px;font-size:13px}}
+#campo7 button:disabled{background:#12392d;cursor:default}
+#campo7 button[aria-pressed=true]{background:#ffd465;color:#182136;border-color:#111e38;outline:2px solid #ffe096}
+.titular7{color:#ffdf8e;font-weight:800;margin-bottom:6px}
+.tactica7{padding:21px;display:flex;flex-direction:column;gap:10px}
+.copa7 h2{font:bold italic 27px/1.12 system-ui;letter-spacing:-1px;margin:0 0 4px}
+.tactica7 label{display:grid;grid-template-columns:31% minmax(0,1fr);align-items:center;font-weight:650}
+.copa7 select{border:1px solid #16294740;color:inherit;background:#fffaf1;width:100%;padding:7px}
+.nota7{font-size:13px;line-height:1.4;margin:0}
+.pieCopa{display:flex;gap:9px;margin-top:auto}
+.pieCopa button{flex:1}
+#entrar7,.lista7 button:first-child,#pre7 button{background:var(--rojo)}
+#extra7 h2{margin:20px 22px 0}
+.lista7{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:20px}
+.lista7 button{padding:18px;text-align:left;font-size:19px}
+.lista7 small{display:block;margin-top:5px;font-weight:400;font-size:13px}
+#extra7 .nota7{margin:0 22px 22px}
+#fondoJ{height:6px;width:99px;background:#06132ccb;position:fixed;left:19px;bottom:54px;overflow:hidden;border-radius:4px}
+#fondoJ i{display:block;height:100%;background:#78efbb;transform-origin:left}
+#fondoJ.agotado i{background:#ff9f3d}
+.conTacto #fondoJ{left:var(--margen);bottom:auto;top:calc(var(--alto) + 48px)}
+body.reunion7 :is(#hud,#ambiente,#inicio,#tactil,#masT){display:none!important}
+#pre7{position:fixed;inset:0;z-index:32;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:linear-gradient(#0715279c,transparent 22%,transparent 57%,#091425cf);color:white;pointer-events:none}
+#pre7 header{display:flex;gap:14px;align-items:center;position:absolute;left:3%;top:4%;right:3%;font-size:14px;font-weight:700;text-shadow:0 2px 6px black}
+#pre7 header b{font:italic 900 20px 'Arial Black',system-ui;letter-spacing:-.06em}
+#pre7 button{margin-left:auto;pointer-events:auto}
+.duelo7{padding:10px 24px;text-align:center;background:#101c32f2;border-top:4px solid var(--rojo);border-radius:6px 6px 0 0;min-width:38vw;max-width:94vw;position:relative}
+.escudo7{width:55px;height:60px;object-fit:contain;position:absolute;right:100%;top:10px}
+.duelo7 h2{font:italic 900 clamp(21px,3vw,42px)/1.1 system-ui;margin:2px;letter-spacing:-.045em}
+.duelo7 small{font-size:11px;letter-spacing:.1em;color:#ffc966;font-weight:800;text-transform:uppercase}
+.duelo7 p{margin:4px 0 0}
+#pre7[data-fase="entrada"] .duelo7 p{display:none}
+#pre7[data-fase="entrada"] .duelo7 small{color:#ffdb91}
+#pre7 .duelo7 h2{overflow-wrap:anywhere}
+.marcas7{display:flex;align-items:center;justify-content:center;gap:1.7vw;background:white;padding:7px min(3vw,48px);border-radius:6px;margin-bottom:2vh}
+.marcas7 img{height:clamp(32px,6.7vh,62px);width:min(12vw,112px);object-fit:contain}
+.conteo7{position:fixed;top:15%;right:4%;border:2px solid white;border-radius:50%;background:#0b1d31bb;width:50px;height:50px;font:bold 28px/46px system-ui;text-align:center}
+#avanceClub{color:#ffde96;font-weight:600}
+@media(max-width:750px),(max-height:520px){
+ #portada .modos button{min-height:36px}#portada .modos :is(#vestuario,#practica,#modos){padding:7px 10px;font-size:14px}
+ #portada #modos small{display:none}#portada .modos :is(#vestuario,#practica) small{font-size:10px}
+ #pre7 header{font-size:11px;gap:6px}#pre7 header b{font-size:14px}#pre7 button{white-space:nowrap;min-height:39px}
+ .duelo7{padding:5px 14px}.duelo7 p{font-size:12px}.conteo7{top:21%;width:38px;height:38px;font-size:21px;line-height:34px}
+ .escudo7{display:none}
+}
+@media(max-width:610px){
+ .salonInterior{display:flex;flex-direction:column}.form7{padding:10px 16px}#campo7{margin:7px 0;height:220px}
+ .cabCopa{gap:9px;padding:6px 12px}.cabCopa i{font-size:16px}.cabCopa span{font-size:10px}.tactica7{padding:14px;gap:6px}
+ .tactica7 h2{font-size:22px}.nota7{font-size:12px}.lista7{padding:12px;gap:7px}.lista7 button{padding:11px;font-size:16px}
+ #portada .subtitulo{letter-spacing:.07em}#portada .modos :is(#vestuario,#practica) b{display:none}
+}
+@media(max-height:435px){#portada .contenido{gap:5px;padding:8px 0}#portada .modos{gap:4px}#portada .subtitulo{margin:2px 0 6px}#portada .modos button{min-height:34px}.duelo7 p{display:none}.marcas7 img{height:24px}.marcas7{padding:4px}}

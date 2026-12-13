@@ -1,0 +1,12 @@
+Solo locuciones aprobadas y listas para el juego. Nunca coloques referencias ni muestras privadas aquí.
+
+La cabina copia los MP3 a esta carpeta cuando eliges Incorporar al juego.
+Si ya tienes locuciones aprobadas, usa estos nombres en MP3, WAV u OGG.
+
+inicio.mp3    gol.mp3     gol-2.mp3    tiro.mp3
+atajada.mp3   pase.mp3    poste.mp3    salida.mp3    final.mp3
+quite.mp3     falta.mp3   minuto.mp3   lluvia.mp3
+
+Este lote contiene únicamente voz sintética de MARK generada con Qwen3-TTS. Los perfiles y las referencias no se distribuyen.
+Con cinco goles y tres finales, el juego elige gol y gol-2 para situaciones generales, gol-3 para Perú, gol-4 para empate y gol-5 para MARK 7. Final es general, final-2 es empate y final-3 victoria de Perú. Las demás variantes se alternan por evento.
+Cada archivo admite hasta 6 MB. Después de cualquier cambio manual, ejecuta ACTUALIZAR.cmd.

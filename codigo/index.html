@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b30">
+<title>LEYENDA 7 · MARK · Lima, Perú</title>
+<style>
+  :root { --tinta: #f5f7fa; --fondo: rgba(14, 20, 28, 0.78); --borde: rgba(255, 255, 255, 0.14); --acento: #f2c14e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #10161d; overflow: hidden; font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--tinta); }
+  #juego canvas { display: block; width: 100vw; height: 100vh; }
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  .marcador { position: absolute; top: 14px; left: 14px; display: flex; align-items: center; gap: 10px; padding: 7px 12px; background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; font-weight: 650; letter-spacing: .02em; }
+  .marcador .eq { display: flex; align-items: center; gap: 6px; }
+  .marcador i { width: 10px; height: 14px; border-radius: 2px; display: inline-block; }
+  .goles { font-size: 18px; min-width: 54px; text-align: center; font-variant-numeric: tabular-nums; }
+  .reloj { margin-left: 4px; padding-left: 10px; border-left: 1px solid var(--borde); font-variant-numeric: tabular-nums; color: #cfd8e3; }
+  .camara { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; padding: 6px 12px; background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; }
+  .pill { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--borde); color: #9aa7b6; }
+  .pill.on { color: #10161d; background: var(--acento); border-color: var(--acento); }
+  .marco { position: absolute; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 6px; pointer-events: auto; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
+  .marco:hover { border-color: var(--acento); }
+  .marco span { position: absolute; left: 6px; bottom: 5px; font-size: 12px; padding: 1px 6px; background: var(--fondo); border-radius: 4px; }
+  .potencia { position: absolute; width: 70px; height: 7px; margin: -14px 0 0 -35px; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 4px; overflow: hidden; opacity: 0; }
+  .potencia.visible { opacity: 1; }
+  .potencia div { height: 100%; width: 0; background: linear-gradient(90deg, #7bd88f, #f2c14e 60%, #ef6b4f); }
+  .aviso { position: absolute; top: 22%; left: 50%; transform: translate(-50%, -8px); padding: 10px 22px; background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; font-size: 20px; font-weight: 700; opacity: 0; transition: opacity .25s, transform .25s; white-space: nowrap; }
+  .aviso.visible { opacity: 1; transform: translate(-50%, 0); }
+  .aviso.gol { font-size: 34px; padding: 14px 30px; color: #10161d; background: var(--acento); border-color: transparent; }
+  .ayuda { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; max-width: min(980px, 94vw); padding: 8px 14px; background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; font-size: 13px; color: #cfd8e3; }
+  .ayuda.oculta { display: none; }
+  kbd { font: 600 12px system-ui, sans-serif; padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); border: 1px solid var(--borde); color: #fff; }
+  @media (max-width: 720px) { .camara { top: 58px; } .ayuda { font-size: 12px; } }
+  @media (prefers-reduced-motion: reduce) { .aviso { transition: none; } }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body class="menu">
+<link rel="stylesheet" href="./src/ui/mark.css">
+<link rel="stylesheet" href="./src/ui/leyenda.css">
+<link rel="stylesheet" href="./src/ui/libres.css">
+<link rel="stylesheet" href="./src/ui/partida.css">
+<link rel="stylesheet" href="./src/ui/previa.css">
+<link rel="stylesheet" href="./src/ui/barrio.css">
+<link rel="stylesheet" href="./src/ui/carrera.css">
+<link rel="stylesheet" href="./src/ui/jugar.css">
+<link rel="stylesheet" href="./src/ui/ajustes.css">
+<link rel="stylesheet" href="./src/ui/entrenamiento.css">
+<link rel="stylesheet" href="./src/ui/pizarra.css">
+<link rel="stylesheet" href="./src/ui/talentos.css">
+<link rel="stylesheet" href="./src/ui/estilo.css">
+<section id="portada" aria-label="Menú principal">
+ <img class="afiche" src="./assets/mark.webp" alt="MARK con la camiseta 7 de Perú">
+ <div class="contenido">
+ <header class="firma"><svg viewBox="0 0 80 42" width="68" fill="currentColor" aria-hidden="true"><path d="M0 42 18 0H34L38 21 59 0H80L62 42H47L56 21 36 41H29L25 20 16 42Z"/></svg>MARK<small>Lima, Perú</small></header>
+ <main>
+  <h1 aria-label="LEYENDA 7"><span>LEYENDA</span> <em>7</em></h1>
+  <div class="filaVista">
+  <div id="formato7" role="group" aria-label="Jugadores por equipo">
+   <button id="siete7" type="button" aria-pressed="true" disabled aria-label="7 contra 7" title="Fútbol 7 · 64 × 40 m">7<span> vs </span>7</button>
+   <button id="once7" type="button" aria-pressed="false" disabled aria-label="11 contra 11" title="Fútbol 11 · 105 × 68 m">11<span> vs </span>11</button>
+  </div>
+  <div id="dimension" role="group" aria-label="Vista del partido y los tiros libres">
+   <button id="vista3" type="button" aria-pressed="true" disabled title="Cámaras de estadio">3D</button>
+   <button id="vista2" type="button" aria-pressed="false" disabled title="Jugadores animados y cámara que sigue el balón" aria-label="2D Arcade">2D<span> Arcade</span></button>
+   <button id="vistaMapa" type="button" aria-pressed="false" disabled title="Cancha completa desde arriba">Táctica</button>
+  </div></div>
+  <div class="modos">
+    <button id="partida" disabled><span>Jugar partido<small>Perú vs. Chile · 6 minutos</small></span><b>↗</b></button>
+    <button id="vestuario" disabled><span>Vestuario<small id="once">MARK · 7 · Delantero</small></span><b>↗</b></button>
+    <button id="practica" disabled><span>Tiros libres<small>Practica tu remate</small></span><b>↗</b></button>
+    <button id="escuela7" disabled aria-haspopup="dialog"><span>Entrenamiento<small>Pizarra, talentos y estilo</small></span><b>↗</b></button>
+    <button id="modos" disabled><span>Más modos<small>Barrio, penales y carrera</small></span><b>+</b></button>
+    <button id="continuar" hidden>Continuar partido <b>↗</b></button>
+  </div>
+  <div id="ajustes"><label>Duración<select id="duracion" aria-describedby="tiempos7"><option value="60">1 min</option><option value="180">3 min</option><option value="360" selected>6 min</option><option value="600">10 min</option><option value="1200">20 min</option><option value="5400">90 min</option></select></label>
+  <label>Clima<select id="previo"><option>Despejado</option><option>Lluvia</option><option>Noche</option><option>Calor</option></select></label>
+  <label>Calidad<select id="nivel"><option value="1">Ahorro</option><option value="2" selected>Normal</option><option value="3">Alta</option></select></label>
+  <label>Control<select id="mando7"><option value="auto">Auto</option><option value="teclado">Teclado + ratón</option><option value="tactil">Táctil</option></select></label>
+  <label>Zoom<select id="zoom7"><option value="auto">Automático</option><option value="fijo">Estable</option></select></label>
+  <label>Reloj<select id="reloj7"><option value="real">Restante</option><option value="tv">TV 90′</option></select></label></div>
+  <p id="tiempos7">Dos tiempos de 3:00 · El reloj se detiene en las pausas.</p>
+ </main>
+ <footer><span id="cargando" role="status">Preparando la cancha…</span><button id="instrucciones">Cómo jugar</button><button id="personalizar7" aria-haspopup="dialog">Ajustar controles</button></footer>
+ </div>
+</section>
+<dialog id="academia7" aria-labelledby="academiaTitulo7">
+ <header><div><h2 id="academiaTitulo7">Entrenamiento</h2><p>Prepara la próxima jugada con MARK 7</p></div>
+ <button type="button" aria-label="Volver" id="atrasEscuela7">×</button></header>
+ <div class="disciplina7">
+  <button id="ensayo7">
+   <svg viewBox="0 0 110 74" aria-hidden="true"><path d="M4 6H106V68H4Z M55 6V68 M106 19H86V55H106"/><circle cx="55" cy="37" r="13"/><path class="plan7" d="M23 52Q28 5 76 27M66 29L76 27L70 18"/><circle class="ficha7" cx="23" cy="52" r="6"/><circle class="ficha7" cx="79" cy="47" r="6"/></svg>
+   <span><strong>Pizarra viva</strong><small>Ensaya una secuencia de pases. En cancha, dibuja hasta tres desmarques.</small></span>
+  </button>
+  <button id="arbol7">
+   <svg viewBox="0 0 110 74" aria-hidden="true"><path d="M16 55L41 36L16 16 M41 36H66L92 16 M66 36L92 55" class="plan7"/><circle class="ficha7" cx="16" cy="55" r="7"/><circle class="ficha7" cx="16" cy="16" r="7"/><circle class="ficha7" cx="41" cy="36" r="7"/><circle class="ficha7" cx="66" cy="36" r="7"/><circle cx="92" cy="16" r="7"/><circle cx="92" cy="55" r="7"/></svg>
+   <span><strong>Talentos y duplas</strong><small>Revisa tu progreso, equipa una habilidad y descubre con quién te entiendes mejor.</small></span>
+  </button>
+  <button id="personal7">
+   <svg viewBox="0 0 110 74" aria-hidden="true"><path class="camiseta7" d="M43 7Q54 19 66 7L85 14L101 32L85 44L77 36V66H33V36L25 44L9 32L25 14Z"/><path d="M43 7Q55 30 66 7 M14 27L30 39 M96 27L80 39"/><path d="M46 28H63L51 54" style="stroke-width:7;stroke:white"/></svg>
+   <span><strong>Taller de estilo</strong><small>Diseña tu camiseta, cambia el estadio y crea una celebración o un regate.</small></span>
+  </button>
+ </div>
+ <p class="dato7">Durante el partido, pulsa <kbd>M</kbd> para dibujar o usa el botón Pizarra en la pausa.</p>
+</dialog>
+<dialog id="controles7" aria-labelledby="tituloControles7">
+ <form>
+  <header><div><small>LEYENDA 7 &nbsp; / &nbsp; MARK</small><h2 id="tituloControles7">Ajustar controles</h2></div>
+  <button type="button" class="cerrar7" aria-label="Cerrar sin guardar">×</button></header>
+  <p><b>Protege la pelota.</b> Mantén T, RB en el mando o Cubrir en pantalla. Suelta para acelerar. En juego local, el segundo jugador usa el 0 del teclado numérico.</p>
+  <div class="opciones7"></div>
+  <footer><button type="button" class="predeterminado7">Restablecer</button><button type="submit">Guardar ajustes</button></footer>
+ </form>
+</dialog>
+<dialog id="manual"><h2>Cómo jugar</h2><p>En Controles y voz puedes oír un gol, graduar el volumen del narrador y del estadio, y cambiar el pase, la defensa, la carga del tiro o la sensibilidad del mando y la palanca táctil. También está disponible al pausar con P.</p><p>Juegas con Perú, de rojo. Ataca hacia la derecha en TV. En 2D vertical ataca hacia arriba. En 2D Arcade la cámara sigue el balón. V alterna con la vista Táctica de toda la cancha. Cambia entre 2D y 3D con B o vuelve al menú para seleccionar la vista y continuar. La flecha roja marca a tu jugador y el rombo amarillo señala a quién irá el pase. En pase normal o guiado, apunta hacia un compañero o suelta la dirección para buscar un pase seguro. En manual, tú marcas la dirección.</p>
+<p><strong>Duración y reloj.</strong> La duración elegida se divide en dos tiempos. Una partida de 6 min dura dos tiempos de 3 min de juego efectivo. Para un partido completo a escala real, elige 90 min. El reloj de TV muestra el minuto del partido hasta 90:00. El contador con el signo − muestra cuánto juego queda en total. El descanso, las repeticiones y las interrupciones no consumen juego efectivo.</p>
+<p><strong>Teclado y ratón.</strong> Muévete con WASD, mantén Shift para correr y apunta sobre el campo. Clic izquierdo para pasar al compañero señalado o barrerte. Ctrl + clic para filtrar, clic de rueda para centrar. Mantén el botón derecho y suéltalo para disparar hacia el costado elegido. Z alterna el zoom automático y el estable. La vista Táctica siempre muestra toda la cancha.</p>
+<p class="guiaTacto">En pantalla táctil arrastra la palanca, llévala al borde para correr y pulsa Pase o Tiro. Desliza Pase hacia arriba para filtrar o a la derecha para centrar. Con la pelota, Cambiar se convierte en Cubrir. Mantén para protegerla o desliza para fintar. Para una pared, toca Pase mientras corres y vuelve a tocarlo si el compañero queda libre. Mantén Tiro para cargar potencia y suelta para disparar. Abre la pausa para cambiar el lado de los controles.</p><dl><dt>Movimiento</dt><dd>WASD o flechas · Shift para correr</dd><dt>Pase o quite</dt><dd>Espacio o J</dd><dt>Pared</dt><dd>En control de equipo, da un pase corto en carrera con Shift + Espacio. Tu jugador pica al espacio. Suelta la dirección y vuelve a pasar si queda libre, o apunta a otro compañero.</dd><dt>Disparo</dt><dd>Toca K para rematar o mantén y suelta para dar potencia</dd><dt>Filtrado / centro</dt><dd>I al espacio · O para centrar con efecto</dd><dt>Presionar</dt><dd>Mantén E sin mover el joystick o las teclas de dirección para seguir al rival. En táctil, Finta cambia a Presión. Espacio o Pase hace la barrida. El segundo jugador usa / para presionar.</dd><dt>Pizarra</dt><dd>M o pausa y Pizarra. Arrastra desde un compañero para trazar su carrera. Para dos jugadores, pulsa 7.</dd>
+<dt>Pared ensayada</dt><dd>Shift + J ejecuta el combo de Entrenamiento. Un rival puede cortar el pase.</dd>
+<dt>Engaño</dt><dd>N pide una carrera para distraer a la defensa. En dos jugadores usa 8.</dd>
+<dt>Usar ambos pies</dt><dd>Coma para el izquierdo, punto para el derecho. Repite para volver a automático. En dos jugadores usa 1 y 3 del teclado numérico. En mando, RB y la cruceta izquierda o derecha. Puedes elegir antes de recibir.</dd>
+<dt>Instinto</dt><dd>9 ralentiza el juego durante un segundo. Toca un porcentaje o usa 1, 2 o 3 para elegir receptor. Es una estimación según tu práctica, distancia y marcas. Recarga en 10 segundos de juego.</dd>
+<dt>Talento</dt><dd>0 activa la habilidad equipada. También puedes usar los botones de Jugadas durante el partido.</dd>
+<dt>Cubrir</dt><dd>Mantén T, RB o Cubrir con la pelota para girar de espaldas al rival. El segundo jugador usa el 0 del teclado numérico.</dd><dt>Finta</dt><dd>U y dirección para amagar con el balón</dd><dt>Cambiar jugador</dt><dd>Q o L</dd><dt>Cámara</dt><dd>1–6 · V siguiente · C mosaico · X director</dd><dt>Partido</dt><dd>P pausa · F práctica sin puntos · R reinicia · Esc menú</dd><dt>Mando</dt><dd>Stick para mover · A pase · X tiro · LB cambiar · RT correr · R3 presionar</dd></dl>
+<p>H oculta las ayudas. En el mapa, tu equipo ataca hacia la derecha. En tiros libres, mueve la pelota con WASD y apunta con las flechas o pulsa sobre el diagrama del arco. Q y E cambian el efecto. R prepara otro intento.</p>
+<p>En Control elige Táctil para mostrar la palanca y los seis botones, o Auto para detectar la pantalla. Finta, Centro y Filtrar también tienen botones propios.</p><form method="dialog"><button>Volver</button></form></dialog>
+<button id="inicio" aria-label="Volver al menú"><span aria-hidden="true">☰</span> <b>LEYENDA 7</b></button>
+<div id="juego"></div><div id="tactil" hidden></div>
+<div id="hud"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

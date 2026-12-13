@@ -1,0 +1,14 @@
+LEYENDA 7 · MARCAS DEL ESTADIO
+
+1. Copia aquí cada logo autorizado en PNG, JPG o WebP. Mantén el nombre de la marca.
+   Ejemplos de nombres de archivo ficticios
+   01-Marca Uno.png
+   02-Marca dos-oscuro.webp
+2. Usa -oscuro antes de la extensión para fijar el fondo azul noche. Las marcas claras
+   con transparencia también pueden recibirlo automáticamente. El resto usa fondo blanco.
+   Usa imágenes de hasta 6 MB. La valla ajusta los bordes transparentes al dibujar, sin modificar el archivo.
+   Para conservar un fondo o margen oficial exacto, entrega el logo ya compuesto sobre un fondo opaco.
+   Verifica el contraste y que se conserve el espacio de protección de la marca.
+3. Da doble clic en ACTUALIZAR.cmd en la carpeta anterior. Revisa el listado, las vallas del juego y Foto PNG.
+   Se generan de nuevo el juego y los archivos ZIP en dist.
+4. Revisa los logos y el texto antes de compartir. No coloques fotos o imágenes personales en esta carpeta.

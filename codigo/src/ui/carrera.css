@@ -1,0 +1,93 @@
+#carrera7{--cr7:#bf1134;--mar7:#101c31;--gris7:#505e71;--h7:#f8f6ed;position:fixed;inset:0;margin:auto;padding:0;border:0;border-radius:12px;color:var(--mar7);background:var(--h7);width:min(840px,96vw);height:min(626px,94dvh);max-width:96vw;max-height:96dvh;box-shadow:0 28px 120px #07122688;font:16px/1.36 "Segoe UI",system-ui,sans-serif;text-align:left;overflow:hidden;touch-action:pan-y}
+#carrera7[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+#carrera7::backdrop{background:#071326b8}
+#carrera7 *{box-sizing:border-box;min-width:0}
+#carrera7 button,#carrera7 input{font:inherit;color:inherit;letter-spacing:0;border-radius:6px;border:1px solid #bfc6ca;background:white;min-height:42px;padding:8px 12px;touch-action:manipulation}
+#carrera7 button{font-size:14px;font-weight:700;cursor:pointer}
+#carrera7 button:hover:enabled{filter:brightness(.93);box-shadow:0 0 0 2px #788aa7}
+#carrera7 button:disabled{opacity:.58;cursor:default}
+#carrera7 :focus-visible{outline:3px solid #df9e24;outline-offset:2px}
+#carrera7 :is(header,nav,footer,.linea7,.paleta7,.archivos7){display:flex;align-items:center;gap:12px;justify-content:space-between}
+#carrera7 header,#carrera7 footer{background:var(--mar7);color:white;padding:15px 24px}
+#carrera7 header{border-top:5px solid var(--cr7)}
+#carrera7 header canvas{position:static;display:block;width:65px;height:auto;flex-shrink:0}
+#carrera7 small{display:block;font-size:12px;font-weight:750;letter-spacing:.05em;line-height:1.3}
+#carrera7 header small,.proximo7 small{color:#cedaec;text-transform:uppercase}
+#carrera7 header h2{margin:2px 0 0;font:bold italic clamp(22px,3.5vw,36px)/1.12 "Segoe UI",system-ui,sans-serif;letter-spacing:-.04em;overflow-wrap:anywhere}
+#carrera7 #saldo7{margin-left:auto;font-weight:800;color:#ffda84;text-align:right}
+#carrera7 #cerrar7{font-size:26px;line-height:1;background:#263958;border:none;flex-shrink:0;width:42px}
+#carrera7 nav{justify-content:start;gap:4px;padding:0 24px;border-bottom:1px solid #cfd2d3}
+#carrera7 nav button{border:0;background:transparent;padding:12px 15px;border-radius:0;border-bottom:4px solid transparent;color:var(--gris7)}
+#carrera7 nav button[aria-pressed=true]{color:var(--cr7);border-color:currentColor}
+#carrera7 section{display:grid;grid-template-columns:1fr 1.1fr;align-content:start;align-items:start;gap:22px;padding:20px 24px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#carrera7 h3{font:700 21px/1.18 "Segoe UI",sans-serif;letter-spacing:-.03em;margin:0 0 10px}
+#carrera7 p{font-size:14px;line-height:1.42;color:var(--gris7);margin:8px 0 12px}
+#carrera7 .proximo7{padding:23px;border-radius:8px;background:linear-gradient(151deg,#162f4c 57%,#101c31 57%);border-left:6px solid var(--cr7);color:white}
+#carrera7 .proximo7 h3{font:italic clamp(36px,4.6vw,54px)/1.15 Impact,"Arial Narrow",sans-serif;margin:17px 0 5px}
+#carrera7 .proximo7 h3 span{font:italic bold 23px "Segoe UI";color:#ff627c}
+#carrera7 .proximo7 p{color:#e4edf6;margin:16px 0}
+#carrera7 .proximo7 b{overflow-wrap:anywhere}
+#carrera7 table{width:100%;font-size:15px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#carrera7 :is(td,th){padding:7px 9px;text-align:right;border-bottom:1px solid #d2d7de}
+#carrera7 th{color:var(--gris7);font-size:13px}
+#carrera7 :is(td,th):first-child{text-align:left;overflow-wrap:anywhere}
+#carrera7 .mio7{color:#fff;background:var(--cr7);font-weight:750}
+#carrera7 .linea7{padding:10px 0;border-bottom:1px solid #d2d7de;font-size:15px}
+#carrera7 .linea7 small{color:var(--gris7);font-size:13px;font-weight:500;letter-spacing:0}
+#carrera7 .linea7 button{flex-shrink:0}
+#carrera7 .mercado h3:not(:first-child){margin-top:24px}
+#carrera7 .obra7{background:#fff;padding:20px;border-radius:9px;border:1px solid #ddd}
+#carrera7 .obra7 h3{font-size:24px;margin:6px 0 10px}
+#carrera7 .obra7 button{display:block;margin-top:19px}
+#carrera7 .juveniles7{margin-top:15px;padding-top:12px;border-top:1px solid #d2d7de}
+#carrera7 .juveniles7 p{margin:4px 0;font-size:13px}
+#carrera7 .juveniles7 h4{margin:16px 0 5px}
+#carrera7 .fichaJuvenil7{margin-top:10px;padding:10px 12px;background:#f0f3f8;border-left:3px solid var(--cr7);border-radius:3px 8px 8px 3px}
+#carrera7 .fichaJuvenil7 progress{display:block;height:9px}
+#carrera7 .copaSur7{border-color:#ecba58}
+#carrera7 .copaSur7 small{color:#ffdb8c}
+#carrera7 .ronda7{display:grid;grid-template-columns:1.1fr 1.4fr 1fr;align-items:center;gap:8px;padding:14px 10px;border-bottom:1px solid #ced4db;font-size:14px;overflow-wrap:anywhere}
+#carrera7 .ronda7 span{text-align:right}
+#carrera7 .ronda7[aria-current]{background:var(--mar7);color:white;border-radius:5px}
+#carrera7 .ronda7[aria-current] small{color:#ffdb8c}
+#carrera7 progress{width:100%;accent-color:#cf143a;height:14px}
+#carrera7 .edicion7{display:grid;gap:13px;grid-template-columns:2fr 1fr}
+#carrera7 .edicion7 label{font-size:14px;font-weight:650}
+#carrera7 .edicion7 input{display:block;width:100%;font-weight:500;font-size:16px;margin-top:3px}
+#carrera7 .edicion7 input[type=color]{padding:2px;cursor:pointer}
+#carrera7 .edicion7 input[hidden]{display:none}
+#carrera7 .edicion7 h3,#carrera7 .archivos7{grid-column:1/-1}
+#carrera7 .archivos7{gap:6px}
+#carrera7 .archivos7 button{flex:1;padding:8px 4px}
+#carrera7 .dibujo7{text-align:center}
+#carrera7 #lienzo7{position:static;display:block;width:185px;height:auto;margin:4px auto 10px;background:#dce2e8;border-radius:8px;touch-action:none;cursor:crosshair}
+#carrera7 .paleta7{justify-content:center;gap:7px}
+#carrera7 .paleta7 [data-tinta]{width:39px;height:39px;min-height:39px;border-radius:50%;padding:0}
+#carrera7 [data-tinta][aria-pressed=true]{box-shadow:0 0 0 2px #f8f6ed,0 0 0 4px var(--mar7)}
+#carrera7 footer{font-size:14px;overflow-wrap:anywhere}
+#carrera7 #local7{letter-spacing:0;color:#b9c6db;margin-top:3px;font-weight:500}
+#carrera7 #jugar7{background:var(--cr7);color:#fff;font-size:17px;padding:13px 25px;border:none;flex-shrink:0}
+@media(max-width:680px){
+  #carrera7{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+  #carrera7 :is(header,footer){gap:8px;padding:10px 12px}
+  #carrera7 header canvas{width:40px}
+  #carrera7 header small{font-size:10px}
+  #carrera7 #saldo7{font-size:13px;max-width:84px}
+  #carrera7 nav{padding:0 4px;gap:2px}
+  #carrera7 nav button{flex:auto;font-size:13px;padding:9px 2px}
+  #carrera7 section{grid-template-columns:1fr;padding:14px;gap:18px}
+  #carrera7 .proximo7{padding:15px}
+  #carrera7 .proximo7 h3{margin-top:5px}
+  #carrera7 .proximo7 p{margin:10px 0}
+  #carrera7 footer{font-size:13px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  #carrera7 #jugar7{padding:10px;font-size:15px}
+}
+@media(max-height:510px){
+  #carrera7{height:100dvh;max-height:100dvh}
+  #carrera7 header,#carrera7 footer{padding:5px 14px;border-top:none;font-size:13px}
+  #carrera7 header canvas{width:36px}
+  #carrera7 header h2{font-size:19px}
+  #carrera7 nav button{min-height:35px;padding-block:6px}
+  #carrera7 section{padding:12px}
+  #carrera7 #jugar7{padding:6px 12px;min-height:36px;font-size:15px}
+}

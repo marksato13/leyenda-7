@@ -1,0 +1,63 @@
+/* Papel, tinta y una cancha dibujada a escala. El tablero ocupa la pausa. */
+#pizarra7{--tinta-pv:#141f32;--oro-pv:#ffe2a1;--rojo-pv:#b8102c;border:0;overflow:auto;background:#fff2de;color:var(--tinta-pv);width:min(1030px,96vw);max-width:96vw;max-height:96dvh;border-radius:10px;padding:0;box-shadow:0 18px 90px #00102173;font:15px/1.35 system-ui;overscroll-behavior:contain}
+#pizarra7::backdrop{background:#061321ca}
+#pizarra7 [hidden]{display:none!important}
+#pizarra7 header{display:flex;align-items:center;justify-content:space-between;background:var(--tinta-pv);color:white;border-left:7px solid var(--rojo-pv);padding:12px 20px}
+#pizarra7 h2{font:italic 950 29px/1.05 system-ui;letter-spacing:-.05em;margin:2px 0}
+#pizarra7 header small{font:800 11px system-ui;letter-spacing:.14em;color:var(--oro-pv)}
+#pizarra7 button{border:1px solid #151f3133;border-radius:5px;font:750 14px/1.1 system-ui;min-height:42px;padding:7px 10px;color:inherit;background:transparent;touch-action:manipulation}
+#pizarra7 button:hover{filter:brightness(1.15)}
+#pizarra7 button:disabled{opacity:.45;cursor:default}
+#pizarra7 button:focus-visible{outline:3px solid #f6b542;outline-offset:2px}
+#pizarra7 #pv-cerrar{font-size:25px;width:42px;line-height:1;border-color:#ffffff40}
+#pizarra7 .pv-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) clamp(246px,27vw,294px);gap:20px;padding:18px 20px}
+#pizarra7 .pv-izq{align-self:center}
+#pizarra7 :is(.pv-encabezado,.pv-pie,.pv-editar,.pv-tabs){display:flex;align-items:center;gap:8px}
+#pizarra7 .pv-encabezado{justify-content:space-between;font-size:14px;margin-bottom:10px}
+#pizarra7 .pv-encabezado span{letter-spacing:.1em;font-size:11px;font-weight:900;color:var(--rojo-pv)}
+#pizarra7 .pv-campo{position:relative;aspect-ratio:720/468;width:100%;background:repeating-linear-gradient(90deg,#0e5243 0 10%,#135d4d 10% 20%);border-radius:7px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;container-type:inline-size}
+#pizarra7 .pv-campo svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pizarra7 :is(.pv-fichas>*,.pv-ensayo i){position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);box-sizing:border-box}
+#pizarra7 .pv-fichas :is(button,.pv-arq){width:clamp(18px,4.3cqw,32px);height:clamp(18px,4.3cqw,32px);min-height:0;padding:0;background:var(--rojo-pv);color:white;font:bold clamp(10px,2cqw,14px) system-ui;line-height:1;border-radius:50%;border:1.5px solid #fff9f0;box-shadow:0 2px 4px #00181155;touch-action:none;cursor:grab}
+#pizarra7 .pv-fichas button:active{cursor:grabbing}
+#pizarra7 .pv-fichas .pv-arq{background:#10483c;color:#fff;border-color:#87dfb6}
+#pizarra7 .pv-fichas .pv-rival{width:clamp(9px,2.3cqw,15px);aspect-ratio:1;border:1.5px solid #c8e8f1;transform:translate(-50%,-50%) rotate(45deg);background:#16417e;border-radius:2px;pointer-events:none}
+#pizarra7 .pv-fichas button.pv-inicio{background:#ffdc7f;color:#121c2f;border-color:#141f32;box-shadow:0 0 0 2px #ffdc7f}
+#pizarra7 .pv-fichas button[aria-pressed=true]{outline:2px solid #9ef3ff;outline-offset:2px;z-index:2}
+#pizarra7 .pv-ensayo i{width:clamp(12px,2.8cqw,20px);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 4px #051b2d99,0 0 0 6px #ffffffe8;z-index:5;pointer-events:none}
+#pizarra7 .pv-pie{justify-content:center;gap:18px;font-weight:700;font-size:12px;margin-top:9px}
+#pizarra7 .pv-pie :first-child{color:var(--rojo-pv)}
+#pizarra7 .pv-panel{display:flex;flex-direction:column;justify-content:center;gap:11px;min-width:0}
+#pizarra7 .pv-tabs{background:#15203312;border-radius:6px;padding:3px;gap:2px}
+#pizarra7 :is(.pv-editar,.pv-tabs) button{flex:1}
+#pizarra7 .pv-tabs button{border:none}
+#pizarra7 .pv-tabs button[aria-pressed=true],#pizarra7 #pv-ensayar{background:var(--tinta-pv);color:white}
+#pizarra7 :is(#pv-guia,#pv-estado){margin:0}
+#pizarra7 #pv-guia{font-weight:550;font-size:14px}
+#pizarra7 #pv-estado{font-size:13px;color:#424858;min-height:2.65em}
+#pizarra7 #pv-lista{display:flex;flex-wrap:wrap;gap:5px}
+#pizarra7 #pv-lista b{padding:6px 8px;background:#ebdbc5;border-radius:5px;font-size:13px}
+#pizarra7 #pv-aplicar{background:var(--rojo-pv);color:white;min-height:46px;font-size:16px}
+@media(max-width:730px) and (min-height:510px),(max-width:559px){
+ #pizarra7 .pv-cuerpo{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
+ #pizarra7 header{padding:8px 12px}
+ #pizarra7 h2{font-size:23px}
+ #pizarra7 .pv-panel{gap:7px}
+ #pizarra7 .pv-tabs button{min-height:37px}
+ #pizarra7 .pv-pie{gap:10px}
+ #pizarra7 #pv-lista b{padding:5px}
+}
+@media(max-height:509px) and (min-width:560px){
+ #pizarra7{width:min(96vw,calc(126dvh + 240px));max-height:98dvh}
+ #pizarra7 .pv-cuerpo{gap:10px;padding:8px 10px;grid-template-columns:minmax(0,1fr) clamp(228px,33vw,300px)}
+ #pizarra7 header{padding:3px 10px}
+ #pizarra7 h2{font-size:21px}
+ #pizarra7 header small,#pizarra7 .pv-pie{display:none}
+ #pizarra7 .pv-encabezado{font-size:12px;margin-bottom:4px}
+ #pizarra7 .pv-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-content:center}
+ #pizarra7 .pv-panel>*{grid-column:1/-1}
+ #pizarra7 .pv-panel :is(#pv-ensayar,#pv-aplicar){grid-column:auto;font-size:12px;padding:5px;min-height:39px}
+ #pizarra7 button{min-height:34px;font-size:12px}
+ #pizarra7 #pv-guia,#pizarra7 #pv-estado{font-size:12px;line-height:1.2}
+ #pizarra7 #pv-lista b{padding:4px;font-size:11px}
+}

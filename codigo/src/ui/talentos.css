@@ -1,0 +1,68 @@
+/* Talentos y química. Las hojas y el pie permanecen accesibles al desplazarse. */
+#talentos7{width:min(714px,96vw);max-width:100%;max-height:95vh;max-height:95dvh;padding:0;border:0;border-radius:10px;font:14px/1.35 system-ui;background:var(--papel,#fff1dd);color:var(--azul,#151f31);box-shadow:0 28px 110px #01061966}
+#talentos7[open]{display:flex;flex-direction:column;overflow:hidden}
+#talentos7::backdrop{background:#050912c9}
+#talentos7 [hidden]{display:none!important}
+#talentos7 :is(header,footer,nav){display:flex;align-items:center;gap:12px;flex-shrink:0}
+#talentos7 header,#talentos7 footer{justify-content:space-between;padding:11px 20px}
+#talentos7 header{background:var(--azul);color:var(--tinta);border-left:7px solid var(--rojo)}
+#talentos7 small{font:800 11px system-ui;text-transform:uppercase;letter-spacing:.10em}
+#talentos7 header small{color:var(--acento)}
+#talentos7 h2{font:italic 900 clamp(22px,4vh,30px)/1.1 system-ui;letter-spacing:-.05em;margin:0}
+#talentos7 button{min-height:42px;border:1px solid #151f3133;border-radius:5px;cursor:pointer;font:750 14px system-ui;padding:6px 13px;background:transparent;color:inherit;touch-action:manipulation}
+#talentos7 button:focus-visible{outline:3px solid #3983ce;outline-offset:2px}
+#talentos7 button:hover:enabled{filter:brightness(1.14)}
+#talentos7 .salirTal7{min-width:42px;color:var(--tinta);border-color:#fff6;font-size:24px;line-height:1}
+#talentos7 nav{border-bottom:1px solid #151f312d;gap:0}
+#talentos7 nav button{flex:1;border:none;border-radius:0;box-shadow:inset 0 -3px transparent}
+#talentos7 nav [aria-pressed=true]{color:var(--rojo);box-shadow:inset 0 -3px;background:#ffffff63}
+#talentos7 .cuerpoTal7{padding:0 20px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin}
+#talentos7 p{margin:0}
+#talentos7 .guiaTal7,#talentos7 .talNota7{font-size:13px;padding:12px 0}
+#talentos7 .talNota7{color:#4a5060}
+#talentos7 kbd{display:inline-block;background:var(--azul);color:white;font:700 12px system-ui;padding:2px 5px;border-radius:4px}
+#talentos7 .talArbol7{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;background:linear-gradient(#d6bea2,#d6bea2) center/2px 50% no-repeat,linear-gradient(#d6bea2,#d6bea2) center 25%/50% 2px no-repeat,linear-gradient(#d6bea2,#d6bea2) center 75%/50% 2px no-repeat}
+#talentos7 article{border:1px solid #d6bea2;display:flex;flex-direction:column;padding:13px 15px;border-radius:7px;background:#fffaf1;gap:6px}
+#talentos7 article.equipado7{border-color:var(--rojo);box-shadow:inset 0 0 0 1px var(--rojo)}
+#talentos7 .cabTal7{display:flex;align-items:center;gap:10px}
+#talentos7 .cabTal7 svg{width:38px;height:38px;flex-shrink:0;padding:7px;color:var(--azul);background:#f7e8d3;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;border-radius:50%}
+#talentos7 .equipado7 .cabTal7 svg{background:var(--rojo);color:white}
+#talentos7 .cabTal7 small{color:#99501b;font-size:10px}
+#talentos7 h3{font-size:18px;font-weight:850;line-height:1.1;letter-spacing:-.045em;margin:0}
+#talentos7 .nodosTal7{display:flex;justify-content:space-between;background:linear-gradient(#d6bea2,#d6bea2) center/100% 2px no-repeat;margin-top:5px}
+#talentos7 i{display:grid;place-items:center;flex-shrink:0;font:800 12px system-ui;border-radius:50%;color:#61513c;border:1px solid #d6bea2;background:#fffaf1;width:22px;height:22px}
+#talentos7 i.alcanzado7{color:white;background:var(--azul);border-color:var(--azul)}
+#talentos7 .equipado7 i.alcanzado7{color:white;background:var(--rojo);border-color:var(--rojo)}
+#talentos7 .xpTal7{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:#514832}
+#talentos7 .xpTal7 b{font-size:11px;white-space:nowrap}
+#talentos7 .efectoTal7{font-size:13px;flex:1;padding-bottom:2px}
+#talentos7 [data-equipar]:enabled{color:white;background:var(--azul)}
+#talentos7 [data-equipar]:disabled{color:#64533c;border-style:dashed;cursor:default}
+#talentos7 .equipado7 [data-equipar],#talentos7 .finTal7{color:white;background:var(--rojo)}
+#talentos7 .pasivoTal7{display:grid;place-items:center;min-height:42px;color:#105345;background:#e7f1df;border-radius:5px;font-size:13px;font-weight:750}
+#talentos7 .talVacio7{padding:35px 15px;border:1px dashed #d6bea2;border-radius:6px;text-align:center;background:#fffaf1;margin-bottom:18px;color:#514832}
+#talentos7 .listaTal7>div{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid #151f3125}
+#talentos7 .dorsalesTal7{display:flex}
+#talentos7 .dorsalesTal7 i{width:36px;height:36px;background:var(--rojo);color:white;font-size:16px;border:2px solid var(--papel)}
+#talentos7 .dorsalesTal7 i+i{margin-left:-6px;background:var(--azul)}
+#talentos7 .listaTal7 span{display:block;color:#514832;font-size:13px}
+#talentos7 .listaTal7 strong{overflow-wrap:anywhere}
+#talentos7 .listaTal7 b{margin-left:auto;font-size:12px;flex-shrink:0;color:#60543f}
+#talentos7 .listaTal7 .lista7 b{color:#105345}
+#talentos7 footer{border-top:1px solid #151f312d;font-size:13px;font-weight:700}
+#talentos7 .finTal7{min-width:90px}
+@media(max-width:580px){
+  #talentos7 .talArbol7{grid-template-columns:1fr;gap:10px;background-size:2px 92%,0,0}
+  #talentos7 .cuerpoTal7{padding-inline:12px}
+  #talentos7 .listaTal7>div{gap:6px}
+  #talentos7 .dorsalesTal7 i{width:27px;height:27px;font-size:13px}
+  #talentos7 .listaTal7 strong,#talentos7 .listaTal7 span{font-size:12px}
+  #talentos7 .listaTal7 b{font-size:11px}
+  #talentos7 header,#talentos7 footer{padding:8px 12px}
+}
+@media(max-height:540px){
+  #talentos7 header small{display:none}
+  #talentos7 header,#talentos7 footer{padding:5px 12px}
+  #talentos7 h2{font-size:21px}
+  #talentos7 .guiaTal7,#talentos7 .talNota7{padding:8px 0}
+}

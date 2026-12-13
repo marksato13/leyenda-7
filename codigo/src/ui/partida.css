@@ -1,0 +1,55 @@
+/* Ayudas de juego y cierre del partido. */
+#ajustes{gap:4%}
+#ajustes label{min-width:0;flex:1}
+#ajustes label:nth-child(2){flex:1.32}
+#ajustes select{font-size:clamp(14px,1.35vw,21px);min-height:38px}
+@media(max-width:820px) and (orientation:landscape){#ajustes{gap:2%;width:99%}#ajustes select{font-size:12px;min-height:31px}}
+@media(max-width:680px) and (orientation:landscape){.contenido{width:49vw}#ajustes{margin-top:4px}#ajustes select{font-size:11px}}
+#mapa{position:fixed;bottom:65px;left:18px;width:clamp(132px,12vw,186px);height:auto;border-radius:7px;background:#0a1b2ac4;border:1px solid #ecfcff55}
+#activoJ,#destinoJ{position:fixed;top:0;left:0;will-change:transform;box-shadow:0 2px 6px #0005}
+#activoJ{font:bold 12px/18px system-ui;font-variant-numeric:tabular-nums;text-align:center;width:22px;border-radius:4px;background:#bb0b28;color:white;border:1px solid #fff8}
+#activoJ:after{position:absolute;content:"";left:5px;top:100%;border:5px solid transparent;border-top-color:#fff}
+#destinoJ{background:#ffdc52;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);width:14px;height:17px}
+#destinoJ:before{content:"";position:absolute;inset:4px 3px;background:#332618;clip-path:inherit}
+#pistaJ{position:fixed;bottom:68px;left:50%;transform:translateX(-50%);padding:8px 14px;background:#101c31e8;color:#ffe6aa;border-radius:5px;max-width:70vw;text-align:center;font:bold 14px/1.25 system-ui;white-space:nowrap;box-shadow:inset 3px 0 var(--rojo)}
+.repeticion .lectura,.pitazo :is(.lectura,.aviso,.ayuda,#tactil,#ambiente,#inicio,#masT,.marcos,.camara,.marcador),body:has(.enPausa:not([hidden])) .lectura{display:none!important}
+#resultadoJ{pointer-events:auto;position:fixed;inset:0;z-index:30;background:#0611238c;display:grid;place-items:center;padding:12px;overflow:auto;touch-action:pan-y}
+.acta{background:#111d31f7;box-shadow:0 24px 80px #050a18aa;width:min(442px,100%);padding:22px 26px 25px;border-radius:8px;border-top:5px solid #df193a}
+.cabActa,.botonesActa{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cabActa{font:800 12px/1.2 system-ui;letter-spacing:.07em;color:#d0d9eb}
+.cabActa i{color:#ff5470;font:bold italic 17px "Arial Black",system-ui;letter-spacing:-.04em}
+.acta h2{margin:18px 0 9px;text-align:center;font:italic 40px/1.1 Impact,system-ui;text-transform:uppercase}
+.equiposActa,.datosActa>div{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;text-align:center}
+.equiposActa{background:linear-gradient(110deg,#c51232 50%,#16417d 50%);font-size:18px;overflow:hidden;border-radius:5px}
+.equiposActa b{padding:5px 0;font:bold 28px system-ui;color:#152035;background:white}
+.datosActa{margin:14px 0 20px}
+.datosActa>div{padding:7px 0;border-bottom:1px solid #435066;color:#d2dcee}
+.datosActa b{color:white;font-size:16px}
+.botonesActa button{background:#314059;flex:1;border:0;border-radius:5px;font-weight:800;color:white;min-height:44px}
+.botonesActa button:first-child{background:var(--rojo)}
+.botonesActa button:hover{filter:brightness(1.2)}
+@media(max-width:1050px){#mapa{bottom:89px;width:118px}#pistaJ{bottom:90px;font-size:12px}}
+@media(max-width:560px){.acta{padding:14px}.equiposActa{font-size:15px}#mapa{display:none}#pistaJ{bottom:125px;font-size:11px}}
+@media(max-height:480px){.acta{padding:10px 16px}.acta h2{font-size:24px;margin:6px 0}.datosActa{margin:7px 0}.datosActa>div{padding:3px}.equiposActa b{padding:1px;font-size:22px}}
+@media(max-height:330px){.acta{padding:5px 14px}.cabActa{display:none}.datosActa{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.datosActa>div{grid-template-columns:1fr 2fr 1fr;font-size:12px}}
+.conTacto #pistaJ{bottom:auto;top:calc(var(--alto) + 59px);max-width:80vw;font-size:12px;white-space:normal;padding:6px 10px}
+.conTacto #mapa{bottom:max(env(safe-area-inset-bottom),10px);left:50%;transform:translateX(-50%);width:clamp(108px,15vw,164px)}
+@media(max-width:480px){.conTacto #mapa{display:none}.conTacto #pistaJ{top:114px}}
+@media(max-height:330px){.conTacto #pistaJ,.conTacto #mapa{display:none}}
+@media(min-width:730px) and (orientation:landscape){.conTacto #pistaJ{top:calc(var(--alto) + 6px);left:calc(50% + 64px);max-width:calc(100vw - 485px)}}
+@media(max-width:880px),(max-height:520px){#activoJ{font-size:10px;width:17px;line-height:14px}#activoJ:after{left:3px;border-width:4px}#destinoJ{width:11px;height:13px}}
+#serieLibre{position:fixed;top:14px;left:16px;padding:11px 15px;background:#111d31ee;color:white;font-weight:750;border-left:4px solid var(--rojo);border-radius:5px;pointer-events:none;font-variant-numeric:tabular-nums;z-index:3}
+#serieLibre b{color:#ffe6aa}
+@media(max-width:815px){#serieLibre{font-size:12px;top:8px;left:8px;padding:8px 10px}body:not(.conTacto) #serieLibre{top:52px}}
+@media(max-width:400px){#serieLibre{font-size:11px;padding:7px 6px}}
+#podio7{width:100%;max-height:14vh;object-fit:contain;display:block;margin:-6px 0 9px}
+#gol7{position:fixed;z-index:5;top:max(72px,12vh);left:50%;transform:translateX(-50%);pointer-events:none;display:grid;justify-items:center;width:max-content;max-width:92vw}
+#gol7[hidden],#podio7[hidden],.repeticion #gol7,body:has(#gol7:not([hidden])) :is(#pistaJ,#fondoJ,#activoJ,.ayuda,#mapa,#destinoJ){display:none!important}
+#gol7 div{display:flex;align-items:center;transform:skew(-8deg);background:#0a1a32;box-shadow:0 4px 0 #030d1a;border-right:7px solid var(--banda);color:white;font:bold italic clamp(16px,3.8vmin,40px)/1 Arial,sans-serif;text-transform:uppercase}
+#gol7 div b{color:#141a31;background:#ffda57;padding:.23em .45em;font-size:1.12em}
+#gol7 div span{max-width:55vw;padding:0 .65em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gol7 small{margin-top:4px;color:white;background:#0a1a32e6;font:900 clamp(11px,2.1vmin,20px)/1.6 Consolas,monospace;text-transform:uppercase;padding:1px 16px}
+#gol7 i{position:fixed;top:-25vh;width:6px;height:10px;margin-left:-50vw;animation:festejo7 linear infinite}
+.repeticion #gol7 i,body:has(.enPausa:not([hidden])) #gol7 i{animation-play-state:paused}
+@keyframes festejo7{0%{transform:translate(0,-18vh) rotate(0)}100%{transform:translate(30px,124vh) rotate(460deg)}}
+@media(max-height:480px){#gol7{top:58px}#podio7{max-height:12vh}}

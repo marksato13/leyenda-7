@@ -1,0 +1,163 @@
+"""Pruebas E2E de las dos entradas autocontenidas, ejecutadas desde la raíz del proyecto."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import json, zipfile, sys, os
+sys.stdout.reconfigure(encoding='utf-8')
+root=Path(__file__).resolve().parents[1]
+out=root/'docs/evidencias/mark'
+out.mkdir(exist_ok=True,parents=True)
+errors=[]
+def check(condition,statement):
+ if not condition: raise AssertionError(statement)
+ print('OK',statement,flush=True)
+with sync_playwright() as w:
+ opts={}
+ if os.name=='nt':
+  shells=list((Path.home()/'AppData/Local/ms-playwright').glob('chromium_headless_shell-*/**/chrome-headless-shell.exe'))
+  if shells:opts['executable_path']=str(sorted(shells)[-1])
+ b=w.chromium.launch(args=['--use-angle=d3d11'] if os.name=='nt' else [],**opts)
+ def abrir(nombre,hash=''):
+  f=root/'dist'/(nombre+'.html')
+  with zipfile.ZipFile(f.with_suffix('.zip')) as z: check(z.read('index.html')==f.read_bytes(),nombre+' ZIP idéntico')
+  p=b.new_page(offline=True,viewport={'width':1280,'height':720})
+  p.set_default_timeout(120000)
+  def error(e):
+   print(str(e)[:210],flush=True);errors.append(str(e)[:210])
+  p.on('pageerror',error)
+  p.on('console',lambda m:error(m.text) if m.type=='error' else None)
+  p.on('request',lambda r:error(r.url) if r.url.startswith('http') else None)
+  p.goto(f.as_uri()+hash,timeout=120000)
+  print(p.title(),f.stat().st_size,flush=True)
+  return p
+ def foto(nombre,full=False):
+  p.wait_for_timeout(340)
+  p.screenshot(path=str(out/(nombre+'.jpg')),quality=91,full_page=full)
+ def descargar(selector,archivo):
+  with p.expect_download() as d:p.locator(selector).first.click()
+  d.value.save_as(out/archivo)
+  check((out/archivo).stat().st_size>100,archivo)
+ if 'grafico' in sys.argv:
+  p=b.new_page(offline=True,viewport={'width':1440,'height':1040})
+  p.goto((root/'docs/ARQUITECTURA.svg').as_uri())
+  p.screenshot(path=str(root/'docs/ARQUITECTURA.png'))
+  p.close()
+ if 'estudio' in sys.argv:
+  p=abrir('EstudioEscenas')
+  foto('Estudio',True)
+  p.click('#demo')
+  foto('Modelo',True)
+  print(p.inner_text('#info'))
+  p.click('#fit')
+  p.wait_for_function("document.querySelector('#msg').textContent.includes('RMS')",timeout=50000)
+  print(p.inner_text('#msg'),p.inner_text('#info'),flush=True)
+  foto('Ajuste',True)
+  descargar('#json','prueba.json')
+  descargar('#png','comparacion.png')
+  p.set_input_files('#restore',out/'prueba.json')
+  p.wait_for_timeout(300)
+  print(p.inner_text('#msg'))
+  for i in range(6):
+   p.select_option('#scene',index=i)
+   check(p.locator('#controls input').count()>0,'Controles de escena '+str(i+1))
+  clip=root/'docs/evidencias/repeticion.webm'
+  if not clip.is_file():
+   import subprocess
+   subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-y','-f','lavfi','-i','testsrc2=size=480x270:rate=15:duration=9','-c:v','libvpx','-deadline','realtime',str(clip)],check=True)
+  p.set_input_files('#file',clip)
+  p.wait_for_function("document.querySelector('video').readyState>=2")
+  p.click('#sync');p.wait_for_timeout(1200);print(p.inner_text('#msg'))
+  p.click('#now');print(p.inner_text('#msg'))
+  foto('Local',True)
+  p.close()
+ if 'juego' in sys.argv:
+  p=abrir('Leyenda7')
+  p.wait_for_function('!!window.LAB',timeout=90000)
+  print('Inicio hasta LAB',p.evaluate('performance.now()'))
+  foto('Portada')
+  p.set_viewport_size({'width':1920,'height':1080})
+  foto('PortadaGrande')
+  p.set_viewport_size({'width':390,'height':844})
+  foto('Movil')
+  p.set_viewport_size({'width':1280,'height':720})
+  p.click('#instrucciones');p.click('#manual button')
+  p.select_option('#previo',label='Lluvia')
+  p.click('#partida')
+  p.wait_for_function("LAB.partido.estado==='juego'")
+  check(p.evaluate('LAB.partido.balon.humedad===1'),'Lluvia previa')
+  foto('Lluvia')
+  p.select_option('#ambiente select',label='Despejado')
+  p.keyboard.down('d');p.wait_for_timeout(450);p.keyboard.up('d');p.keyboard.press('Space')
+  p.wait_for_timeout(850)
+  foto('Partido')
+  p.keyboard.press('p');p.wait_for_function('LAB.bucle.pausa')
+  check(p.evaluate('LAB.bucle.pausa'),'Pausa')
+  p.keyboard.press('p');p.wait_for_function('!LAB.bucle.pausa')
+  p.keyboard.press('c');p.wait_for_timeout(150);foto('Mosaico');p.keyboard.press('c')
+  p.evaluate("LAB.eventos.emitir('falta',{distancia:25.8,lateral:5.2})")
+  p.wait_for_selector('#libre')
+  foto('Falta')
+  p.locator('#ambiente button').first.click()
+  p.locator('#libre button').first.click()
+  reloj=p.evaluate('LAB.partido.reloj')
+  for i in [1,2,3]:
+   p.wait_for_function('LAB.libre.repeticion==='+str(i),timeout=35000)
+   foto('Repeticion'+str(i))
+   check(p.evaluate('[LAB.partido.reloj,LAB.partido.marcador[0]]')==[reloj,1],'Repetición '+str(i)+' sin gol doble y reloj detenido')
+  descargar('#ambiente button','Gol.webm')
+  descargar('#ambiente button:nth-of-type(3)','Redes.png')
+  p.keyboard.press('Escape');p.wait_for_timeout(350)
+  p.click('#inicio')
+  p.click('#practica')
+  p.select_option('#libre select',index=2)
+  p.locator('#libre button').first.click()
+  p.wait_for_function('LAB.libre.repeticion===1',timeout=30000)
+  check(p.evaluate('LAB.libre.resultado')=='Atajada','Atajada y primera repetición')
+  p.keyboard.press('r');p.locator('#blanco').click(position={'x':20,'y':18})
+  foto('Punteria')
+  p.keyboard.press('Escape');p.click('#continuar')
+  check(p.evaluate('LAB.partido.marcador[0]===1'),'Reanudar sin alterar marcador')
+  # Gol controlado para verificar la repetición de partido sin esperar un ataque de la IA.
+  p.wait_for_function("LAB.partido.estado==='juego'")
+  p.wait_for_timeout(1400)
+  p.evaluate('''()=>{
+    const a=LAB.partido,b=a.balon;
+    a.estado='juego'; b.dueno=null; b.quieto=false;
+    b.colocar(32.2,0);b.dentroArco=1;
+    a.reglas()
+  }''')
+  p.wait_for_function('LAB.replay.activo',timeout=15000)
+  p.keyboard.press('f')
+  check(p.evaluate('!LAB.libre.activo'),'Sin falta durante la repetición')
+  reloj=p.evaluate('LAB.partido.reloj')
+  foto('Gol-partido')
+  check(p.evaluate('[LAB.partido.reloj,LAB.partido.marcador[0]]')==[reloj,2],'Gol del partido sin avance de reloj durante repetición')
+  p.keyboard.press('Space')
+  p.wait_for_function('!LAB.replay.activo')
+  p.keyboard.press('r');p.wait_for_function('LAB.partido.marcador[0]===0')
+  check(p.evaluate('LAB.partido.marcador[0]===0'),'Reinicio')
+  p.keyboard.down('k')
+  p.evaluate('LAB.partido.carga=.82')
+  p.keyboard.press('Escape')
+  p.keyboard.up('k')
+  p.click('#continuar')
+  check(p.evaluate("LAB.partido.carga===null && !LAB.entrada.mantiene('tiro') && !LAB.partido.mando.tiroSuelta"),'Menú descarta remate pendiente')
+  for n in [3,1,2]:
+   p.keyboard.press('g')
+   p.wait_for_function("document.querySelector('#nivel').value==='"+str(n)+"'")
+   check(p.evaluate("document.querySelector('#nivel').value")==str(n),'Calidad '+str(n))
+  p.close()
+ if 'cpu' in sys.argv:
+  p=abrir('Leyenda7','#cpu')
+  p.wait_for_function('!!window.LAB',timeout=80000)
+  p.click('#partida')
+  p.evaluate("LAB.previa.salir()")
+  p.wait_for_function("LAB.partido.estado==='juego'")
+  p.keyboard.press('Space')
+  p.wait_for_function('LAB.partido.reloj>0')
+  foto('CPU')
+  check(p.evaluate('LAB.renderer.cpu'),'Canvas 2D')
+  p.keyboard.press('f');p.locator('#libre button').first.click()
+  p.wait_for_timeout(3200);foto('CPU-tiro')
+  p.close()
+ b.close()
+ check(not errors,'Sin excepciones, errores de consola ni solicitudes HTTP')
