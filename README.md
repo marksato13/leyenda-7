@@ -2,7 +2,7 @@
 
 [Ver los videos y las pruebas del juego](https://marksato13.github.io/leyenda-7/demo/)
 
-Los jugadores usan botines con cordones y toperoles, manos con dedos modelados y guantes para los arqueros. El polo conserva la franja, el escudo y los ribetes al moverse. Los videos de la demostración corresponden a la versión anterior al cambio de indumentaria.
+Los jugadores usan botines con cordones y toperoles, manos con dedos modelados y guantes para los arqueros. El polo conserva la franja, el escudo y los ribetes al moverse. Los dos [videos de la demostración](https://marksato13.github.io/leyenda-7/demo/) muestran los rostros de Blender y los uniformes de la versión 86c61ec.
 
 ### [Jugar la Final · 1994](https://marksato13.github.io/leyenda-7/#final)
 
