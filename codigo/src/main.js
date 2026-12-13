@@ -1,5 +1,6 @@
 // main.js — Arma la escena y conecta las piezas del motor con el juego.
 
+import { montarFinal } from './juego/final.js';
 import { crearPizarra } from './juego/pizarra.js';
 import { crearTalentos } from './juego/talentos.js';
 import { crearInstinto } from './juego/instinto.js';
@@ -31,6 +32,7 @@ import { crearPartidaUI } from './juego/partida-ui.js';
 import { conectarNarrador } from './juego/narrador.js';
 
 // Pintar el afiche antes de inicializar las geometrías de los jugadores.
+montarFinal();
 requestAnimationFrame(()=>requestAnimationFrame(arrancar));
 function arrancar(){
 // --- Render ---

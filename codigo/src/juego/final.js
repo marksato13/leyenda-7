@@ -1,0 +1,192 @@
+import * as THREE from 'three';
+import { CANCHA11, PATROCINADORES } from '../config.js';
+import { crearEstadio, actualizarEstadio } from '../mundo/estadio.js';
+import { crearCuerpo, animar, elegirDetalle } from '../mundo/cuerpo.js';
+import { crearBalon3d } from '../mundo/balon3d.js';
+
+export function montarFinal(){
+ const abrir=document.querySelector('#reto65'), d=document.createElement('dialog');
+ d.id='final65';
+ d.innerHTML=`<style>
+ #final65{margin:auto;background:#091726;color:white;border:0;padding:0;width:min(1120px,98vw);max-height:98dvh;overflow:auto;border-radius:14px;font:600 15px system-ui}
+ #final65::backdrop{background:#020916ed}
+ #final65 header,#final65 footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 16px}
+ #final65 header b{margin-right:auto;letter-spacing:2px}
+ #final65 canvas{display:block;margin:auto;position:static;width:min(100%,125vh);height:auto;aspect-ratio:16/9}
+ #final65 button,#final65 select,#final65 a{padding:10px 14px;background:#20374c;color:white;font:inherit;border:0;border-radius:7px;cursor:pointer}
+ #final65 button:disabled{opacity:.55}
+ #final65 #tirar65{color:#061724;background:#ccf257}
+ #final65 output{display:block;padding:0 16px 12px;font-weight:400;color:#cadaed}
+ #final65 [hidden]{display:none}
+ @media(max-width:640px){#final65 header,#final65 footer{padding:8px;gap:5px}#final65 button,#final65 select{font-size:13px;padding:9px}}
+ </style><header><b>LEYENDA 7　/　FINAL</b><button id="hist65">Baggio 1994 · 13 s</button><button id="cerrar65">Volver</button></header>
+ <canvas width="1280" height="720" aria-label="Penal de once metros"></canvas>
+ <footer><label>Destino <select><option value="-2.85">Izquierda</option><option value="0">Centro</option><option value="2.85">Derecha</option></select></label>
+ <label>Altura <select><option value="1.6">Al ángulo</option><option value=".38">Rasante</option><option value="3.1">Por arriba</option></select></label>
+ <button id="tirar65">Patear y grabar</button><a hidden download="Gol-Benchips.webm">Descargar video</a><button id="red65" hidden>Compartir</button></footer><output aria-live="polite">Elige tu remate. El clima pasa de sol a lluvia durante la secuencia.</output>`;
+ document.body.append(d);
+ const q=s=>d.querySelector(s), c=q('canvas'), ctx=c.getContext('2d'), status=q('output'), link=q('a'),share=q('#red65');
+ const [lado,altura]=d.querySelectorAll('select'), controles=d.querySelectorAll('select,#hist65,#tirar65');
+ const ruta={foto:'./assets/anthony.png',intro:'./assets/anuncio.mp3',gol:'./assets/benchips.mp3'};
+ const imagen=url=>{const img=new Image();img.src=url;return img};
+ const marca=(nombre,file)=>imagen(PATROCINADORES.find(p=>p.nombre===nombre)?.imagen||'./logos/'+file);
+ let web,scene,cam,sol,j,g,b,tifo,imgs,frame,ac,salida,rec,sonidos=[],archivo,activo=false,stats={g:0,f:0};
+ const clamp=x=>Math.max(0,Math.min(1,x));
+ function init(){
+  imgs=[imagen(ruta.foto),marca('Pragmatic','07-Pragmatic.png'),marca('Holistec','08-Holistec.png'),marca('PJG System','09-PJG System.png'),marca('Ben Chips','01-Ben Chips.webp')];
+  web=new THREE.WebGLRenderer({antialias:true});web.setSize(1280,720);web.toneMapping=THREE.ACESFilmicToneMapping;web.toneMappingExposure=.85;
+  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(36,16/9,.05,3500);
+  sol=new THREE.DirectionalLight(0xffedcf,3);sol.position.set(-42,30,-26);
+  scene.add(sol,new THREE.HemisphereLight(0xd7eaff,0x8d926c,1.1));crearEstadio(scene,web,sol.position,CANCHA11);
+  scene.background=new THREE.Color('#91abbf');
+  function jugador(arquero){
+   const color=arquero?'#f4a92e':'#f8f8ef';
+   const o=crearCuerpo({semilla:arquero?4:7,numero:arquero?1:7,local:!arquero,nombre:arquero?'SUR':'MARK',camiseta:color,detalle:arquero?'#152437':'#bc1435',short:arquero?'#162437':'#f9faf6',medias:color,botas:'#152237',guantes:arquero?'#fafafa':null});
+   elegirDetalle(o,6);scene.add(o.raiz);o.raiz.rotation.y=arquero?-Math.PI/2:Math.PI/2;return o;
+  }
+  j=jugador(false);g=jugador(true);b=crearBalon3d();scene.add(b);
+  for(const o of [j.raiz,g.raiz,b]){
+   const sh=new THREE.Mesh(new THREE.CircleGeometry(o===b?.13:.41,32),new THREE.MeshBasicMaterial({color:0x091822,transparent:true,opacity:.35,depthWrite:false}));
+   sh.rotation.x=-Math.PI/2;sh.scale.y=.56;scene.add(sh);o.userData.sombra=sh;
+  }
+  const pan=document.createElement('canvas');pan.width=1400;pan.height=360;
+  const p=pan.getContext('2d'),tex=new THREE.CanvasTexture(pan);tex.colorSpace=THREE.SRGBColorSpace;
+  tifo=new THREE.Mesh(new THREE.PlaneGeometry(14,3.6,42,6),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));
+  tifo.rotation.y=-Math.PI/2;tifo.position.set(59,4.65,0);scene.add(tifo);
+  imgs[0].decode().then(()=>{
+   p.fillStyle='#101d2b';p.fillRect(0,0,1400,360);p.fillStyle='#ca173c';
+   for(let x=0;x<200;x+=70)p.fillRect(x,0,40,360);
+   p.drawImage(imgs[0],224,0,390,360);p.fillStyle='#cefa6a';p.font='bold 35px Arial';p.fillText('PATROCINADOR',660,71);
+   p.fillStyle='#fff';p.font='900 106px Arial';p.fillText('ANTHONY',654,185);p.fillText('BALDOCEDA',654,298);tex.needsUpdate=true;
+  });
+ }
+ function texto(str,x,y,size,color='#fff',align='left'){
+  ctx.fillStyle=color;ctx.textAlign=align;ctx.font='800 '+size+'px Arial';ctx.fillText(str,x,y)
+ }
+ function caja(x,y,w,h,color='#081727ee'){
+  ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,12);ctx.fill()
+ }
+ function logo(id,x,y,w,h){
+  const im=imgs[id];if(!im.naturalWidth)return;
+  caja(x,y,w,h,'white');const s=Math.min((w-12)/im.width,(h-8)/im.height);
+  ctx.drawImage(im,x+(w-im.width*s)/2,y+(h-im.height*s)/2,im.width*s,im.height*s);
+ }
+ function pintar(t,hist,z,y,dir,gol,dt){
+  const impacto=hist?6.7:5.3, u=t-impacto, vuelo=.49, v=Math.max(0,u), lluvia=hist?0:clamp((t-1.45)/2);
+  const carrera=clamp((u+1.45)/1.45),salto=clamp((u+.03)/.48)*(1-clamp((u-1)/.5));
+  j.raiz.position.set(37.3+3.84*carrera+.52*clamp(u*2),0,-1.6+1.47*carrera);
+  j.raiz.rotation.y=Math.PI/2-.36*(1-carrera)-clamp(u-1)*.93;
+  g.raiz.position.set(52.22,0,dir*1.95*salto);
+  animar(j,{dt,vel:carrera>0&&carrera<1?3.1:0,accion:u>=-.24&&u<.31?{tipo:'patada',t:u+.24,contacto:.24,fuerza:.9}:null,celebra:gol&&u>.65?u-.65:-1,lamento:!gol&&u>.6?u-.6:-1,dorsal:7,figura:true});
+  animar(g,{dt,vel:0,arquero:true,sostiene:dir===0&&u>.38&&u<.95,accion:dir&&u>=.01&&u<1.5?{tipo:'estirada',t:u-.01,lado:-dir}:null});
+  if(hist&&u>1)j.cabeza.rotation.x=.52;
+  const parada=!gol&&y<2.33, f=Math.min(v/vuelo,parada?.94:gol?1.13:2.6);
+  const rebote=Math.max(0,v-vuelo);
+  b.position.set(41.5+11*f-(parada?Math.min(4,rebote*4):gol?Math.min(1,rebote):0),
+    Math.max(.11,.11+(y-.11)*f+4.905*vuelo*vuelo*f*(1-f)-(gol||parada?4.9*rebote*rebote:0)),z*f);
+  b.rotation.z=-v*22;
+  for(const o of [j.raiz,g.raiz,b])o.userData.sombra.position.set(o.position.x,.017,o.position.z);
+  const avance=clamp((t-2)/3),fin=clamp((u-.75)/2);
+  cam.position.set(28+5*avance+11.3*fin,2.27-.34*avance-.18*fin,.45+1.3*avance+2.75*fin);
+  cam.lookAt(48-6*fin,1.44-.29*fin,0);
+  const pos=tifo.geometry.attributes.position;
+  for(let a=0;a<pos.count;a++)pos.setZ(a,.09*Math.sin(pos.getX(a)*3+t*3+pos.getY(a)));
+  pos.needsUpdate=true;
+  scene.getObjectByName('cielo').visible=lluvia<.4;
+  sol.intensity=3.2-2*lluvia;scene.fog.far=600-535*lluvia;scene.fog.near=28-19*lluvia;
+  actualizarEstadio(scene,b.position,dt);web.render(scene,cam);ctx.drawImage(web.domElement,0,0);
+  if(lluvia){
+   ctx.fillStyle='rgba(12,36,67,'+lluvia*.18+')';ctx.fillRect(0,0,1280,720);
+   ctx.strokeStyle='rgba(221,244,255,'+lluvia*.55+')';ctx.beginPath();
+   for(let k=0;k<660;k++){
+    const x=(k*383.37-t*176+2600)%1310,a=(k*173.95+t*(780+k%6*52))%740;
+    ctx.moveTo(x,a);ctx.lineTo(x-3,a+14)
+   }ctx.stroke();
+  }
+  if(hist){
+   caja(28,24,368,62);texto('1994   /   EL PENAL',48,65,28);
+  }else{
+   caja(28,24,500,68);texto('PER  '+(stats.g+(gol&&u>=vuelo?1:0))+'  –  0  CHI',47,69,26);
+   logo(3,336,30,184,56);
+  }
+  caja(1034,24,218,62);texto(hist?'RECREACIÓN':lluvia>.5?'LLUVIA':'SOLEADO',1143,64,23,'#cefa6a','center');
+  if(hist){
+   caja(632,612,620,88);texto('El penal de Baggio   ·   1994',656,652,30);texto('Interpretación de MARK    /    '+Math.min(13,t).toFixed(1)+' s',656,683,21,'#cefa6a');
+  }else if(u<-.88){
+   caja(26,528,562,164);texto('PRESENTAN ESTE PENAL',48,568,23,'#cefa6a');
+   logo(1,46,584,320,94);logo(2,376,584,190,94);
+   caja(904,491,348,201);logo(4,924,508,90,75);texto('BENCHIPS',1034,544,26);texto('PENALES DE MARK',1034,571,17,'#cefa6a');
+   texto(stats.g+' goles     '+stats.f+' fallos',925,628,29);texto('Acierto   '+(stats.g+stats.f?Math.round(100*stats.g/(stats.g+stats.f))+' %':'Sin intentos'),925,666,23,'#c6d6e3');
+  }else if(u>=vuelo){
+   caja(300,565,680,123);texto(gol?'¡GOL BENCHIPS!':parada?'¡ATAJÓ!':'POR ARRIBA',326,618,38,'#cefa6a');
+   texto('PERÚ   '+(stats.g+(gol?1:0))+'    –    0   CHILE',326,661,28);logo(3,704,588,254,78);
+  }
+ }
+ function bloquear(on){activo=on;for(const el of controles)el.disabled=on}
+ async function reproducir(hist){
+  if(activo)return;
+  bloquear(true);
+  const z=hist?.35:Number(lado.value), y=hist?3.95:Number(altura.value);
+  const dir=hist?1:z===0?0:((stats.g+stats.f)%2?-1:1),gol=!hist&&y<2.33&&z*dir<1&&z!==0;
+  status.textContent=hist?'Cinemática de 13 segundos · remate por encima del travesaño.':'Pragmatic y Holistec presentan el penal de MARK.';
+  if(!hist){
+   try{
+    ac??=new AudioContext();await ac.resume();salida??=ac.createMediaStreamDestination();
+    const voz=async url=>{const clip=new Audio(url);const fuente=ac.createMediaElementSource(clip);fuente.connect(ac.destination);fuente.connect(salida);sonidos.push(clip);return clip};
+    const intro=await voz(ruta.intro),grito=await voz(ruta.gol);
+    if(c.captureStream&&window.MediaRecorder){
+     const stream=c.captureStream(30);stream.addTrack(salida.stream.getAudioTracks()[0]);
+     const chunks=[],r=new MediaRecorder(stream,{mimeType:'video/webm',videoBitsPerSecond:4800000});
+     rec=r;
+     r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+     r.onstop=()=>{
+      stream.getVideoTracks().forEach(x=>x.stop());
+      if(!r.completo||!chunks.length)return;
+      if(link.href)URL.revokeObjectURL(link.href);
+      archivo=new File(chunks,'Gol-Benchips.webm',{type:'video/webm'});
+      link.href=URL.createObjectURL(archivo);link.hidden=share.hidden=false;
+      status.textContent='¡Gol Benchips! Video con narración listo para descargar o compartir.';
+     };r.start();
+    }
+    intro.play().catch(()=>status.textContent='Revisa el audio del navegador.');
+   }catch(e){status.textContent='Grabación no disponible en este navegador.'}
+  }
+  let inicio,prev,gritado=false;
+  const duracion=hist?13:10.3;
+  function tick(now){
+   if(!d.open)return;
+   inicio??=now;const t=Math.min(duracion,(now-inicio)/1000);
+   if(gol&&t>=5.79&&!gritado){gritado=true;sonidos[1]?.play().catch(()=>{});}
+   pintar(t,hist,z,y,dir,gol,Math.min(.09,(now-(prev??now))/1000));prev=now;
+   if(t<duracion){frame=requestAnimationFrame(tick);return}
+   if(!hist){
+    stats[gol?'g':'f']++;
+    status.textContent=gol?'¡Gol Benchips!':(y>2.33?'Salió alto.':'El arquero lo detuvo.')+' Prueba otro destino.';
+   }else status.textContent='Fin de la recreación · 13 segundos. Puedes repetirla o lanzar tu penal.';
+   if(rec?.state==='recording'){rec.completo=gol;rec.stop()}
+   sonidos=[];bloquear(false);
+  }
+  frame=requestAnimationFrame(tick);
+ }
+ abrir.onclick=async()=>{
+  if(d.open)return;
+  d.showModal();bloquear(true);
+  try{
+   if(!web)init();
+   await Promise.all(imgs.map(im=>im.decode()));
+   pintar(0,false,0,0,1,false,0);bloquear(false);
+  }catch(e){console.error(e);status.textContent='No se pudo abrir la escena. Revisa WebGL 2 y los recursos del juego.'}
+ };
+ q('#tirar65').onclick=()=>reproducir(false);q('#hist65').onclick=()=>reproducir(true);
+ q('#cerrar65').onclick=()=>d.close();
+ d.onclose=()=>{cancelAnimationFrame(frame);if(rec?.state==='recording')rec.stop();sonidos.forEach(a=>a.pause());sonidos=[];bloquear(false)};
+ share.onclick=async()=>{
+  const text='¡Gol Benchips! ⚽ Mi penal en LEYENDA 7. #Leyenda7';
+  try{
+   if(navigator.canShare?.({files:[archivo]}))await navigator.share({files:[archivo],text});
+   else{await navigator.clipboard.writeText(text);link.click();status.textContent='Texto copiado. Adjunta el video descargado en Facebook.'}
+  }catch(e){if(e.name!=='AbortError')status.textContent=text+' · Descarga el video y adjúntalo.'}
+ };
+ if(location.hash==='#final')abrir.click();
+}
+

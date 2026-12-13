@@ -1,5 +1,9 @@
 # LEYENDA 7 · MARK · Lima, Perú
 
+### [Jugar la Final · 1994](https://marksato13.github.io/leyenda-7/#final)
+
+En Chrome o Edge con WebGL 2, elige destino y altura y pulsa **Patear y grabar**. El penal empieza con sol y termina bajo la lluvia. Pragmatic y Holistec presentan la jugada, Anthony Baldoceda aparece en la tribuna, Benchips muestra tus estadísticas y PJG System acompaña el marcador. Si anotas, descarga el video con el relato. **Baggio 1994** abre una interpretación de 13 segundos con MARK. Pulsa **Volver** para regresar al menú principal.
+
 [Jugar en el navegador](https://marksato13.github.io/leyenda-7/) · [Cabina de voz](https://marksato13.github.io/leyenda-7/voz/) · [Estudio de Escenas](https://marksato13.github.io/leyenda-7/EstudioEscenas.html)
 
 La cabina te guía para grabar el gol, la apertura, la atajada y el cierre. Pulsa **Grabar**, permite el micrófono y espera la cuenta. Lee las frases grandes y usa las indicaciones pequeñas para darle emoción a cada jugada. Detén la grabación y escúchala. Si cambiaste palabras, corrige la transcripción antes de descargar el WAV. Cada toma permanece en la memoria de tu navegador hasta que cierres o recargues la página. La síntesis de voz se realiza por separado en NarradorMark.

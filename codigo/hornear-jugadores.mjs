@@ -1,5 +1,6 @@
 // Genera la caché de mallas de LEYENDA 7 con Node 18+, sin WebGL.
 // Ejecutar «node hornear-jugadores.mjs» si cambia la escultura o la topología.
+import * as THREE from './vendor/three.module.min.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 
@@ -9,8 +10,8 @@ function fuente(nombre) {
 }
 // Cargar directamente la fuente local, con caché vacía incluso si no existe
 // aún el módulo de datos. El juego no evalúa código de forma dinámica.
-const crear = new Function('mallasHorneadas', fuente('anatomia')+'\n'+fuente('cuerpo')+'\nreturn plantilla;');
-const tallar = crear([]);
+const crear = new Function('THREE','mallasHorneadas', fuente('anatomia')+'\n'+fuente('cuerpo')+'\nreturn plantilla;');
+const tallar = crear(THREE,[]);
 
 function empaquetar(r) {
   const bytes=[];
@@ -50,7 +51,7 @@ function empaquetar(r) {
 
 const original = [tallar(1,0),tallar(1,1)];
 const datos=original.map(empaquetar);
-const cargar=crear(datos);
+const cargar=crear(THREE,datos);
 for(const [nivel,base] of original.entries()){
   const reconstruida=cargar(1,nivel);
   for (const clave of ['indice','si','zona']) {
