@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import { crearBucle } from './motor/bucle.js';
 import { crearEventos } from './motor/eventos.js';
 import { crearEntrada } from './motor/entrada.js';
-import { conectarAjustes } from './ui/ajustes.js';
+import { conectarAjustes, restaurarMezcla } from './ui/ajustes.js';
 import { conectarRaton } from './ui/raton.js';
 import { conectarTactil } from './ui/tactil.js';
 import { Director } from './motor/camaras.js';
@@ -32,9 +32,16 @@ import { crearPartidaUI } from './juego/partida-ui.js';
 import { conectarNarrador } from './juego/narrador.js';
 
 // Pintar el afiche antes de inicializar las geometrías de los jugadores.
-montarFinal();
+restaurarMezcla();
+const retoFinal=montarFinal();
 requestAnimationFrame(()=>requestAnimationFrame(arrancar));
 function arrancar(){
+// Si el enlace abrió directamente el penal, construir los otros 22 jugadores
+// después de cerrar el reto. Así no se compilan dos estadios durante la captura.
+if(retoFinal.open){
+  retoFinal.addEventListener('close',()=>requestAnimationFrame(arrancar),{once:true});
+  return;
+}
 // --- Render ---
 const canvas=document.createElement('canvas');
 const contexto=location.hash==='#cpu'?null:canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance'});

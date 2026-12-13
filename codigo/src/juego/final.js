@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { CANCHA11, PATROCINADORES } from '../config.js';
+import { CANCHA11, PATROCINADORES, NARRADOR, RELATOS } from '../config.js';
+import { volumenRelato } from '../audio/mezcla.js';
 import { crearEstadio, actualizarEstadio } from '../mundo/estadio.js';
 import { crearCuerpo, animar, elegirDetalle } from '../mundo/cuerpo.js';
 import { crearBalon3d } from '../mundo/balon3d.js';
@@ -25,12 +26,42 @@ export function montarFinal(){
  <label>Altura <select><option value="1.6">Al ángulo</option><option value=".38">Rasante</option><option value="3.1">Por arriba</option></select></label>
  <button id="tirar65">Patear y grabar</button><a hidden download="Gol-Benchips.webm">Descargar video</a><button id="red65" hidden>Compartir</button></footer><output aria-live="polite">Elige tu remate. El clima pasa de sol a lluvia durante la secuencia.</output>`;
  document.body.append(d);
- const q=s=>d.querySelector(s), c=q('canvas'), ctx=c.getContext('2d'), status=q('output'), link=q('a'),share=q('#red65');
+ const q=s=>d.querySelector(s), c=q('canvas'), ctx=c.getContext('2d',{alpha:false}), status=q('output'), link=q('a'),share=q('#red65');
  const [lado,altura]=d.querySelectorAll('select'), controles=d.querySelectorAll('select,#hist65,#tirar65');
- const ruta={foto:'./assets/anthony.png',intro:'./assets/anuncio.mp3',gol:'./assets/benchips.mp3'};
+ const ruta={foto:'./assets/anthony.png',intro:RELATOS.anuncio||'./assets/anuncio.mp3',gol:RELATOS.benchips||'./assets/benchips.mp3'};
  const imagen=url=>{const img=new Image();img.src=url;return img};
  const marca=(nombre,file)=>imagen(PATROCINADORES.find(p=>p.nombre===nombre)?.imagen||'./logos/'+file);
- let web,scene,cam,sol,j,g,b,tifo,imgs,frame,ac,salida,rec,sonidos=[],archivo,activo=false,stats={g:0,f:0};
+ let web,scene,cam,sol,j,g,b,tifo,imgs,frame,ac,salida,rec,archivo,activo=false,stats={g:0,f:0};
+ const clips=new Map(), voces=new Set(), avisoInicial=status.textContent;
+ let turno=0, estadioListo=false;
+ function limpiarVideo(){
+  if(link.hasAttribute('href'))URL.revokeObjectURL(link.href);
+  link.removeAttribute('href');archivo=null;link.hidden=share.hidden=true;
+ }
+ function detenerVoces(){
+  for(const fuente of voces){fuente.stop();fuente.disconnect()}
+  voces.clear();
+ }
+ function cargarVoz(url){
+  if(!url||!volumenRelato())return null;
+  if(!clips.has(url)){
+   const pista=fetch(url).then(r=>r.arrayBuffer()).then(datos=>ac.decodeAudioData(datos))
+    .catch(()=>{clips.delete(url);return null});
+   clips.set(url,pista);
+  }
+  return clips.get(url);
+ }
+ function narrar(buffer,desde){
+  if(!buffer||!volumenRelato())return 0;
+  const fuente=ac.createBufferSource(), nivel=ac.createGain();
+  nivel.gain.value=volumenRelato();
+  fuente.buffer=buffer;fuente.connect(nivel);nivel.connect(ac.destination);
+  if(salida)nivel.connect(salida);
+  voces.add(fuente);
+  fuente.onended=()=>{voces.delete(fuente);fuente.disconnect();nivel.disconnect()};
+  fuente.start(desde);
+  return desde+buffer.duration;
+ }
  const clamp=x=>Math.max(0,Math.min(1,x));
  function init(){
   imgs=[imagen(ruta.foto),marca('Pragmatic','07-Pragmatic.png'),marca('Holistec','08-Holistec.png'),marca('PJG System','09-PJG System.png'),marca('Ben Chips','01-Ben Chips.webp')];
@@ -123,70 +154,149 @@ export function montarFinal(){
   }
  }
  function bloquear(on){activo=on;for(const el of controles)el.disabled=on}
+ const ajustesVideo={mimeType:'video/webm',videoBitsPerSecond:4800000};
+ async function prepararCaptura(id){
+  // Inicializar el codificador con el afiche de la propia cancha, sin audio.
+  // Algunos controladores tardan varios segundos en entregar el primer grupo
+  // de cuadros. Los datos de preparación no se guardan ni se mezclan con el gol.
+  let pista,prueba;
+  try{
+   if(c.captureStream&&window.MediaRecorder){
+    pista=c.captureStream(30);
+    prueba=new MediaRecorder(pista,ajustesVideo);
+    prueba.start(100);
+   }
+  }catch{}
+  try{
+   let previo=performance.now(),estable=0;
+   const hasta=previo+5000;
+   while(estable<850 && previo<hasta){
+    const t=await new Promise(resolve=>requestAnimationFrame(resolve));
+    if(!d.open||id!==turno)return;
+    estable=t-previo>120?0:estable+Math.max(0,t-previo);
+    previo=t;
+    pintar(0,false,0,0,1,false,0);
+   }
+  }finally{
+   if(prueba?.state==='recording'){
+    await new Promise(resolve=>{
+     const limite=setTimeout(resolve,5000);
+     prueba.onstop=()=>{clearTimeout(limite);resolve()};
+     prueba.stop();
+    });
+   }
+   pista?.getTracks().forEach(t=>t.stop());
+  }
+ }
  async function reproducir(hist){
   if(activo)return;
-  bloquear(true);
+  bloquear(true);limpiarVideo();
+  const id=++turno;
   const z=hist?.35:Number(lado.value), y=hist?3.95:Number(altura.value);
   const dir=hist?1:z===0?0:((stats.g+stats.f)%2?-1:1),gol=!hist&&y<2.33&&z*dir<1&&z!==0;
+  const atajadas=NARRADOR.atajada||[];
+  const salvada=(stats.f%2?RELATOS.reflejos:null)||atajadas[stats.f%atajadas.length];
+  const reaccion=hist?null:gol?ruta.gol:y>2.33?NARRADOR.salida?.at(-1):salvada;
   status.textContent=hist?'Cinemática de 13 segundos · remate por encima del travesaño.':'Pragmatic y Holistec presentan el penal de MARK.';
-  if(!hist){
-   try{
-    ac??=new AudioContext();await ac.resume();salida??=ac.createMediaStreamDestination();
-    const voz=async url=>{const clip=new Audio(url);const fuente=ac.createMediaElementSource(clip);fuente.connect(ac.destination);fuente.connect(salida);sonidos.push(clip);return clip};
-    const intro=await voz(ruta.intro),grito=await voz(ruta.gol);
-    if(c.captureStream&&window.MediaRecorder){
-     const stream=c.captureStream(30);stream.addTrack(salida.stream.getAudioTracks()[0]);
-     const chunks=[],r=new MediaRecorder(stream,{mimeType:'video/webm',videoBitsPerSecond:4800000});
+  let intro,respuesta,stream;
+  try{
+   ac??=new AudioContext();await ac.resume();
+   [intro,respuesta]=await Promise.all([cargarVoz(hist?RELATOS.parpadear:ruta.intro),cargarVoz(reaccion)]);
+  }catch{}
+  if(id!==turno||!d.open)return;
+  try{
+   if(!hist&&c.captureStream&&window.MediaRecorder){
+     salida??=ac.createMediaStreamDestination();
+     stream=c.captureStream(30);stream.addTrack(salida.stream.getAudioTracks()[0]);
+     const chunks=[],r=new MediaRecorder(stream,ajustesVideo);
      rec=r;
      r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
      r.onstop=()=>{
       stream.getVideoTracks().forEach(x=>x.stop());
-      if(!r.completo||!chunks.length)return;
-      if(link.href)URL.revokeObjectURL(link.href);
+      if(rec===r)rec=null;
+      if(!d.open||id!==turno||!r.completo||!chunks.length)return;
       archivo=new File(chunks,'Gol-Benchips.webm',{type:'video/webm'});
       link.href=URL.createObjectURL(archivo);link.hidden=share.hidden=false;
-      status.textContent='¡Gol Benchips! Video con narración listo para descargar o compartir.';
+      status.textContent='¡Gol Benchips! Video listo para descargar o compartir.';
      };r.start();
+     // Una entrada continua conserva el tiempo entre la presentación y el gol
+     // en navegadores que suspenden los bloques de audio sin fuentes conectadas.
+     const silencio=ac.createConstantSource();
+     silencio.offset.value=0;
+     silencio.connect(salida);silencio.start();voces.add(silencio);
+     silencio.onended=()=>{voces.delete(silencio);silencio.disconnect()};
     }
-    intro.play().catch(()=>status.textContent='Revisa el audio del navegador.');
-   }catch(e){status.textContent='Grabación no disponible en este navegador.'}
-  }
-  let inicio,prev,gritado=false;
+  }catch{rec=null;stream?.getVideoTracks().forEach(x=>x.stop())}
+  if(!hist&&!rec)status.textContent='Puedes patear, pero este navegador no puede grabar el video.';
+  let inicio,prev,gritado=false,finVoz=0;
   const duracion=hist?13:10.3;
   function tick(now){
-   if(!d.open)return;
-   inicio??=now;const t=Math.min(duracion,(now-inicio)/1000);
-   if(gol&&t>=5.79&&!gritado){gritado=true;sonidos[1]?.play().catch(()=>{});}
+   if(!d.open||id!==turno)return;
+   if(inicio===undefined){
+    inicio=now;
+    if(intro)finVoz=narrar(intro,ac.currentTime+.09);
+   }
+   const t=Math.min(duracion,(now-inicio)/1000);
+   if(!hist&&t>=5.79&&!gritado){
+    gritado=true;
+    if(respuesta)finVoz=narrar(respuesta,Math.max(finVoz+.08,ac.currentTime+.015));
+   }
    pintar(t,hist,z,y,dir,gol,Math.min(.09,(now-(prev??now))/1000));prev=now;
-   if(t<duracion){frame=requestAnimationFrame(tick);return}
+   // Si un fotograma se demora, conservar el final del grito y la cola del codificador.
+   if(t<duracion||(!hist&&finVoz&&ac.state==='running'&&ac.currentTime<finVoz+.2)){
+    frame=requestAnimationFrame(tick);return;
+   }
    if(!hist){
     stats[gol?'g':'f']++;
-    status.textContent=gol?'¡Gol Benchips!':(y>2.33?'Salió alto.':'El arquero lo detuvo.')+' Prueba otro destino.';
+    status.textContent=gol?(rec?.state==='recording'?'¡Gol Benchips!':'¡Gol Benchips! Video no disponible.'):(y>2.33?'Salió alto.':'El arquero lo detuvo.')+' Prueba otro destino.';
    }else status.textContent='Fin de la recreación · 13 segundos. Puedes repetirla o lanzar tu penal.';
    if(rec?.state==='recording'){rec.completo=gol;rec.stop()}
-   sonidos=[];bloquear(false);
+   detenerVoces();bloquear(false);
   }
   frame=requestAnimationFrame(tick);
  }
  abrir.onclick=async()=>{
   if(d.open)return;
+  const id=++turno;
+  limpiarVideo();status.textContent=avisoInicial;
   d.showModal();bloquear(true);
   try{
    if(!web)init();
    await Promise.all(imgs.map(im=>im.decode()));
-   pintar(0,false,0,0,1,false,0);bloquear(false);
+   if(!d.open||id!==turno)return;
+   pintar(0,false,0,0,1,false,0);
+   // Esperar a que el navegador termine de presentar los primeros fotogramas.
+   // Evita que la preparación inicial de la GPU se grabe como una imagen fija.
+   if(!estadioListo){
+    status.textContent='Preparando la cancha y las cámaras…';
+    await web.compileAsync(scene,cam);
+    if(!d.open||id!==turno)return;
+    await prepararCaptura(id);
+    if(!d.open||id!==turno)return;
+    estadioListo=true;
+    status.textContent=avisoInicial;
+   }
+   bloquear(false);
   }catch(e){console.error(e);status.textContent='No se pudo abrir la escena. Revisa WebGL 2 y los recursos del juego.'}
  };
  q('#tirar65').onclick=()=>reproducir(false);q('#hist65').onclick=()=>reproducir(true);
- q('#cerrar65').onclick=()=>d.close();
- d.onclose=()=>{cancelAnimationFrame(frame);if(rec?.state==='recording')rec.stop();sonidos.forEach(a=>a.pause());sonidos=[];bloquear(false)};
+ function cancelar(){
+  turno++;cancelAnimationFrame(frame);
+  if(rec?.state==='recording')rec.stop();
+  rec=null;detenerVoces();limpiarVideo();bloquear(false);
+ }
+ q('#cerrar65').onclick=()=>{cancelar();d.close()};
+ d.onclose=()=>{if(!d.open&&(activo||archivo))cancelar()};
  share.onclick=async()=>{
+  if(!archivo||activo)return;
+  const id=turno;
   const text='¡Gol Benchips! ⚽ Mi penal en LEYENDA 7. #Leyenda7';
   try{
    if(navigator.canShare?.({files:[archivo]}))await navigator.share({files:[archivo],text});
-   else{await navigator.clipboard.writeText(text);link.click();status.textContent='Texto copiado. Adjunta el video descargado en Facebook.'}
-  }catch(e){if(e.name!=='AbortError')status.textContent=text+' · Descarga el video y adjúntalo.'}
+   else{await navigator.clipboard.writeText(text);if(id!==turno)return;link.click();status.textContent='Texto copiado. Adjunta el video descargado en Facebook.'}
+  }catch(e){if(id===turno&&e.name!=='AbortError')status.textContent=text+' · Descarga el video y adjúntalo.'}
  };
  if(location.hash==='#final')abrir.click();
+ return d;
 }
 

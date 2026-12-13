@@ -28,8 +28,8 @@ function cargar(ruta) {
   if (modulos.has(ruta)) return;
   modulos.set(ruta, null);
   let codigo = readFileSync(join(raiz, ruta), 'utf8');
-  if(ruta==='src/juego/final.js') codigo=codigo.replace(/\.\/assets\/(anthony\.png|anuncio\.mp3|benchips\.mp3)/g,(_,file)=>
-    'data:'+(file.endsWith('.png')?'image/png':'audio/mpeg')+';base64,'+readFileSync(join(raiz,'assets',file)).toString('base64'));
+  if(ruta==='src/juego/final.js') codigo=codigo.replace('./assets/anthony.png',()=>
+    'data:image/png;base64,'+readFileSync(join(raiz,'assets/anthony.png')).toString('base64'));
   if (ruta==='src/config.js' && ordenActual==='Leyenda7') codigo=empaquetarRecursos(raiz,codigo);
   codigo = codigo.replace(/^import \* as THREE from 'three';[ \t]*$/m, '');
   codigo = codigo.replace(/^import\s*\{([^}]*)\}\s*from\s*'([^']+)';?[ \t]*$/gm, (_, nombres, origen) => {
@@ -100,6 +100,7 @@ function directorio(ruta,patron,recursivo=false){
 }
 directorio('tests',/\.(py|mjs)$/i,true);
 directorio('assets',/^(anthony\.png|anuncio\.mp3|benchips\.mp3)$/);
+directorio('audio',/^relato-[a-z]+\.mp3$/);
 directorio('src',/\.(js|css)$/i,true);
 directorio('vendor',/\.js$/i,true);
 directorio('logos',/\.(png|jpe?g|webp)$/i);

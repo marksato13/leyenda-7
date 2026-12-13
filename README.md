@@ -8,7 +8,7 @@ En Chrome o Edge con WebGL 2, elige destino y altura y pulsa **Patear y grabar**
 
 La cabina te guía para grabar el gol, la apertura, la atajada y el cierre. Pulsa **Grabar**, permite el micrófono y espera la cuenta. Lee las frases grandes y usa las indicaciones pequeñas para darle emoción a cada jugada. Detén la grabación y escúchala. Si cambiaste palabras, corrige la transcripción antes de descargar el WAV. Cada toma permanece en la memoria de tu navegador hasta que cierres o recargues la página. La síntesis de voz se realiza por separado en NarradorMark.
 
-Juega con Perú en fútbol 7 u once contra once frente a Chile o elige otro rival. Descarga el proyecto desde **Code → Download ZIP**, descomprímelo y abre `index.html` en Chrome o Edge. El juego, el estadio y las 24 locuciones de MARK funcionan sin conexión. Para probar la narración elige **Controles y voz → Oír gol**. Para una prueba breve añade `#rapido` a la dirección o elige **1 min** en la portada. Luego pulsa **Jugar partido**.
+Juega con Perú en fútbol 7 u once contra once frente a Chile o elige otro rival. Descarga el proyecto desde **Code → Download ZIP**, descomprímelo y abre `index.html` en Chrome o Edge. El juego, el estadio y las 43 locuciones de MARK funcionan sin conexión. Para probar la narración elige **Controles y voz → Oír gol**. Para una prueba breve añade `#rapido` a la dirección o elige **1 min** en la portada. Luego pulsa **Jugar partido**.
 
 El análisis de jugadas abre por separado en `EstudioEscenas.html`. Usa el ejemplo de tiro para una demostración local. El modo de YouTube requiere conexión y permiso de captura.
 
@@ -121,7 +121,7 @@ Abre la carpeta [codigo](codigo) en la terminal. Ejecuta `node exportar.mjs` con
 
 ## Material autorizado y exportación
 
-La carpeta `logos/` contiene seis imágenes procedentes de [Grains Perú](https://www.grainsperu.com/). Son el emblema de G Perú y las marcas Ben Chips, Doña Cloti, Benti, Andes y Olla de Barro Food identificadas en el video previo. Falta cotejar estos archivos con el kit definitivo de la organización y verificar el permiso de difusión. Revisa las vallas, las banderas y la presentación del partido. Comprueba las proporciones, el contraste y la legibilidad de cada logo.
+La carpeta `logos/` incluye 11 imágenes. Las primeras seis son recursos procedentes de [Grains Perú](https://www.grainsperu.com/). Son el emblema de G Perú y las marcas Ben Chips, Doña Cloti, Benti, Andes y Olla de Barro Food identificadas en el video previo. Se suman Pragmatic, Holistec, PJG System, Imports King y Anthony Baldoceda. Las marcas se usan para el desafío. Confirma los permisos de uso antes de reutilizarlas. Revisa las vallas, las banderas y la presentación del partido. Comprueba las proporciones, el contraste y la legibilidad de cada logo.
 
 Lee los archivos LEEME de `logos/` y `audio/`. Tras actualizar los recursos ejecuta `ACTUALIZAR.cmd` o usa Node.js 22 o superior con `node exportar.mjs`. Abre la exportación para verificar los recursos incorporados. La vista con `node servidor.mjs` usa las marcas y voces de respaldo de `src/config.js`.
 
@@ -131,12 +131,14 @@ En la versión de entrega, index.html contiene el juego ya exportado. El subdire
 
 Edición de MARK con asistencia de IA. Base bajo licencia MIT en https://github.com/davrv93/laboratorio-futbol-threejs, revisión e29f0be. Se conserva la [licencia original](codigo/LICENSE). Three.js r170 se distribuye con [su licencia](codigo/vendor/three-LICENSE). Jugadores articulados y estadio derivados de la base autorizada. La portada de MARK con el dorsal 7 se generó con IA a partir de referencias facilitadas por MARK. Sin fotos originales, modelos de clonación ni reuniones en la entrega. La imagen ilustrada sigue representando a MARK.
 
-## Relato del partido
+## Relato peruano de MARK
 
-Los HTML de juego incluyen 24 locuciones con la voz sintética de MARK, creadas con Qwen3-TTS en NarradorMark. Los archivos de origen y el modelo permanecen fuera del juego. El audio se reproduce desde el HTML y no necesita conexión, micrófono ni un servidor de síntesis.
+En **Controles y voz** elige una de las 43 grabaciones en **Relatos peruanos**. Pulsa **Escuchar** o **Siguiente**. Los controles de narración y estadio son independientes. Puedes reducir la hinchada sin bajar el volumen del narrador.
 
-En **Controles y voz**, selecciona **Oír gol** para escuchar una muestra. Ajusta Narración y Estadio por separado y guarda los cambios. También puedes hacerlo al pausar el partido. El estadio baja de volumen mientras habla el narrador y vuelve a su nivel al terminar.
+- El partido combina 24 locuciones de base y 11 variantes según el tipo de jugada, el autor y el marcador. El cierre «¡Acéptalo, Chile! ¡Perú fue más!» solo corresponde a una victoria peruana sobre Chile. Un gol en el último minuto termina de sonar antes del cierre.
+- **Final 1994** añade la presentación de Pragmatic y Holistec y el grito de «¡Gol Benchips!». En Chrome o Edge, prueba Izquierda y Al ángulo en el primer intento. Descarga el video antes de volver a patear. Al iniciar otra jugada se descarta el enlace anterior.
+- Seis homenajes están únicamente en **Clásicos · solo para escuchar**. El narrador nunca los elige durante un partido ni durante el penal.
 
-Los comentarios de jugadas tienen descansos. El relato de gol tiene prioridad, reconoce los empates, los goles de Perú y los de MARK con el 7. Si el pitazo final llega durante el grito de gol, la despedida espera su turno. Las prácticas usan comentarios neutrales.
+Las 43 pistas de voz sintética fueron generadas en NarradorMark con Qwen3-TTS y la voz de MARK. Los HTML integran los audios finales. Para jugar no se necesita red, micrófono ni servidor de síntesis. El proyecto distribuido excluye las tomas originales y los perfiles del clon.
 
-Para probar el audio en Chrome con Playwright instalado, ejecuta `python tests/narracion.py` tras exportar. Para la prueba larga con narración usa `python tests/largo-alta.py dist/TiroLibre.html narrado 6 --voz`.
+Desde la carpeta del código, después de exportar, ejecuta `node tests/narrador.mjs`, `python tests/relatos-peru.py`, `python tests/narracion.py` y `python tests/final65.py`. Estas pruebas de navegador requieren Playwright y Chrome. FFmpeg permite verificar también las pistas del WebM. Para un partido de seis minutos usa `python tests/largo-alta.py dist/TiroLibre.html narrado 6 --voz`.

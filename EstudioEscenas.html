@@ -124,13 +124,15 @@ const PATROCINADORES = [
   'PERÚ', 'COPA DEL PACÍFICO', 'FÚTBOL 7', 'MARK · LIMA', 'LEYENDA 7',
 ];
 
+// Las variantes de relato tienen nombre estable. Se mantienen separadas del lote numerado.
+const RELATOS = {};
 // El exportador integra las locuciones por evento. Los goles y cierres dependen del marcador.
 // Archivos opcionales en audio/ y logos/ según el README.
 const NARRADOR = {
   inicio: [], gol: [], pase: [], quite: [], falta: [], minuto: [], lluvia: [], tiro: [], atajada: [], poste: [], salida: [], final: [],
 };
 
-return { CAMPO, ARCO, AREA, CANCHA7, CANCHA11, BALON, JUGADOR, DURACION_MIN, EQUIPOS, FORMACION, PATROCINADORES, NARRADOR };
+return { CAMPO, ARCO, AREA, CANCHA7, CANCHA11, BALON, JUGADOR, DURACION_MIN, EQUIPOS, FORMACION, PATROCINADORES, RELATOS, NARRADOR };
 })();
 
 // -- src/motor/fisica.js

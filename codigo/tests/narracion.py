@@ -13,6 +13,8 @@ from playwright.sync_api import sync_playwright
 RAIZ = Path(__file__).resolve().parents[1]
 LOTE = dict(inicio=2, gol=5, final=3, pase=2, tiro=2, atajada=2, poste=1,
             quite=2, falta=1, salida=2, minuto=1, lluvia=1)
+PARTIDO = {**LOTE, 'gol':8, 'final':5, 'minuto':4, 'poste':2, 'falta':2, 'atajada':3}
+CIERRES = ['final-3', 'final-chile']
 
 # Las referencias débiles enlazan cada recurso con su AudioBuffer sin copiar
 # muestras. Los sonidos del estadio no pasan por el decodificador de relatos.
@@ -38,6 +40,17 @@ SONDEO = r"""
         nombres.set(url,i===urls.length-1?clave:clave+'-'+(i+2));
       });
     }
+    const extra=codigo.match(/\bconst\s+RELATOS\s*=\s*(\{[^\r\n]*?\});/);
+    const eventos={area:'gol',animas:'gol',patria:'gol',hora:'final',chile:'final',
+      ajustado:'minuto',parpadear:'minuto',tiempo:'minuto',palo:'poste',nada:'atajada',parada:'falta'};
+    for(const [clave,url] of Object.entries(extra?JSON.parse(extra[1]):{})){
+      if(!url.startsWith('data:audio/')||nombres.has(url))throw Error('Variante inválida '+clave);
+      const evento=eventos[clave];
+      if(!evento)continue;
+      nombres.set(url,evento+'-'+clave);
+      conteos[evento]++;
+    }
+    s.total=nombres.size;
     return conteos;
   };
   const leer=Response.prototype.arrayBuffer;
@@ -86,20 +99,21 @@ def probar(archivo):
             p.goto(archivo.as_uri()+"?formacion=433&minutos=6#2d", timeout=90000)
             p.wait_for_function("!!window.LAB")
             conteos = p.evaluate("sondeo7.catalogar()")
-            assert conteos == LOTE, conteos
+            assert conteos in (LOTE,PARTIDO), conteos
+            total=sum(conteos.values())
             p.click("#partida")
             p.evaluate("LAB.previa.salir()")
             p.wait_for_function("LAB.partido.estado==='juego'")
             # Detener solo la simulación. El reloj de Web Audio debe seguir activo.
             p.evaluate("LAB.bucle.pausa=true")
             p.wait_for_function("""sondeo7.fallos.length || sondeo7.sistema ||
-                (sondeo7.cargados.length>=24 && sondeo7.relatos[0]?.fin>0)""")
+                (sondeo7.cargados.length>=sondeo7.total && sondeo7.relatos[0]?.fin>0)""")
             s = p.evaluate("({ ...sondeo7, catalogar:undefined })")
             assert not errores and not s["fallos"], (errores,s["fallos"])
             assert not s["sistema"] and not s["micro"]
-            assert len(s["cargados"]) == len(set(s["cargados"])) == 24
+            assert len(s["cargados"]) == len(set(s["cargados"])) == total
             assert [r["nombre"] for r in s["relatos"]] == ["inicio"], s["relatos"]
-            print("24 relatos distintos decodificados sin red y una sola apertura", flush=True)
+            print(total,"relatos de partido distintos decodificados sin red y una sola apertura", flush=True)
 
             # El cierre se pide en el mismo turno que el gol. Debe esperar
             # incluso si todavía no se creó la fuente del grito de MARK.
@@ -120,7 +134,7 @@ def probar(archivo):
             assert not errores and not s["fallos"], (errores,s["fallos"])
             assert not s["sistema"] and not s["micro"]
             pistas = s["relatos"]
-            assert [r["nombre"] for r in pistas] == ["inicio","gol-5","final-3"], pistas
+            assert [r["nombre"] for r in pistas] == ["inicio","gol-5",CIERRES[conteos==PARTIDO]], pistas
             for pista in pistas:
                 assert pista["fin"]-pista["inicio"] >= pista["duracion"]-.06, pista
             assert pistas[2]["inicio"] >= pistas[1]["fin"], pistas

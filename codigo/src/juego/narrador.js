@@ -1,9 +1,9 @@
-import { EQUIPOS, NARRADOR, PATROCINADORES } from '../config.js';
+import { EQUIPOS, NARRADOR, PATROCINADORES, RELATOS } from '../config.js';
 import { activarAudio, precargar, estaMudo, efecto, atenuar } from '../audio/mezcla.js';
 
 // recursos.mjs ordena en español los nombres completos. Por ejemplo,
 // gol-2.mp3, gol-3.mp3, …, gol.mp3. Los paquetes anteriores son rotativos.
-function crearSelector(){
+export function crearSelector(){
   const contextual=NARRADOR.gol?.length===5 && NARRADOR.final?.length===3;
   const indices={};
   let ultimoGol;
@@ -16,7 +16,16 @@ function crearSelector(){
     const equipo=EQUIPOS[i];
     return equipo?.corto==='PER' && equipo.nombre==='Perú';
   }
-  return (clave,{equipo,autor,marcador}={})=>{
+  // Rotación por situación. El mismo audio puede ser válido para más de una jugada.
+  const ultimo={};
+  function alternar(evento,grupo,opciones){
+    const lista=opciones.filter(Boolean);
+    let url=rotar('variante-'+grupo,lista);
+    if(lista.length>1 && url===ultimo[evento])url=rotar('variante-'+grupo,lista);
+    ultimo[evento]=url;
+    return url;
+  }
+  return (clave,{equipo,autor,marcador,enArea,angulo,atrapada}={})=>{
     const lista=NARRADOR[clave];
     if(!lista?.length)return;
     if(!contextual)return rotar(clave,lista);
@@ -25,8 +34,12 @@ function crearSelector(){
     if(clave==='final'){
       const [empate,victoria,general]=lista;
       if(!valido)return general;
-      if(marcador[0]===marcador[1])return empate;
-      return peru(marcador[0]>marcador[1]?0:1)?victoria:general;
+      if(marcador[0]===marcador[1])return alternar(clave,'tablas',[empate,RELATOS.hora]);
+      const ganador=marcador[0]>marcador[1]?0:1,rival=EQUIPOS[1-ganador];
+      if(!peru(ganador))return alternar(clave,'fin',[general,RELATOS.hora]);
+      if(rival?.corto==='CHI' && rival.nombre==='Chile' && RELATOS.chile)
+        return alternar(clave,'clasico',[RELATOS.chile,victoria]);
+      return alternar(clave,'triunfo',[victoria,RELATOS.hora]);
     }
     if(clave==='gol'){
       const [otro,peruano,empate,mark,general]=lista;
@@ -39,9 +52,28 @@ function crearSelector(){
         else if(marcador[0]===marcador[1])especial=empate;
         else if(local)especial=peruano;
       }
+      if(RELATOS.area){
+        const propio=valido && (equipo===0||equipo===1) && marcador[equipo]>0 && autor?.equipo===equipo;
+        if(propio && angulo)return alternar(clave,'angulo',[RELATOS.animas,especial,general]);
+        if(propio && enArea)return alternar(clave,'area',[RELATOS.area,especial,otro]);
+        if(especial===mark)return alternar(clave,'siete',[mark,RELATOS.siete,RELATOS.patria,general]);
+        if(especial===empate)return alternar(clave,'iguales',[empate,otro]);
+        if(especial===peruano)return alternar(clave,'peru',[RELATOS.patria,peruano,otro]);
+        return alternar(clave,'neutro',[general,otro]);
+      }
       ultimoGol=especial && especial!==ultimoGol ? especial : rotar('gol',[general,otro]);
       return ultimoGol;
     }
+    if(clave==='minuto' && RELATOS.tiempo){
+      if(valido && Math.abs(marcador[0]-marcador[1])<=1)
+        return alternar(clave,'ajustado',[RELATOS.ajustado,RELATOS.parpadear,RELATOS.tiempo,...lista]);
+      return alternar(clave,'reloj',[RELATOS.tiempo,...lista]);
+    }
+    if(clave==='falta' && RELATOS.parada)return alternar(clave,clave,[RELATOS.parada,RELATOS.libre,...lista]);
+    if(clave==='poste' && RELATOS.palo)return alternar(clave,clave,[RELATOS.palo,RELATOS.madera,...lista]);
+    if(clave==='atajada' && atrapada && RELATOS.nada)return alternar(clave,'segura',[RELATOS.nada,...lista]);
+    if(clave==='lluvia' && RELATOS.agua)return alternar(clave,clave,[RELATOS.agua,...lista]);
+    if(clave==='atajada' && RELATOS.reflejos)return alternar(clave,'desvio',[RELATOS.reflejos,...lista]);
     // En la primera apertura y las demás jugadas, primero el archivo sin sufijo.
     return rotar(clave,[lista.at(-1),...lista.slice(0,-1)]);
   };
@@ -61,7 +93,11 @@ export function conectarNarrador(eventos) {
   const preparar = () => {
     activarAudio();
     // Solo el saque y el primer grito son urgentes. El resto se decodifica por tandas.
-    const audios=[...(NARRADOR.inicio||[]),...(NARRADOR.gol||[]),...Object.values(NARRADOR).flat()];
+    // Los homenajes y el reto del penal se escuchan aparte. El partido no los carga.
+    const variantes=['area','animas','patria','chile','hora','ajustado','parpadear',
+      'tiempo','palo','nada','parada','reflejos','siete','agua','madera','libre'];
+    const audios=[...(NARRADOR.inicio||[]),...(NARRADOR.gol||[]),...Object.values(NARRADOR).flat(),
+      ...variantes.map(k=>RELATOS[k])];
     const cola=Array.from(new Set(audios.filter(Boolean)));
     function tanda(){
       for(let i=0;i<2&&cola.length;i++)precargar(cola.shift());

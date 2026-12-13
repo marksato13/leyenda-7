@@ -1,7 +1,7 @@
 """Partido sin red y sin acelerar. Mide los dibujos reales, incluyendo repeticiones."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from narracion import SONDEO, LOTE
+from narracion import SONDEO, LOTE, PARTIDO
 import os,sys,time,json,hashlib
 root=Path(__file__).resolve().parents[1]
 dir=root/'docs/evidencias/alta'
@@ -22,7 +22,7 @@ with sync_playwright() as w:
  if con_voz:p.add_init_script(SONDEO)
  p.goto(file.as_uri()+f'?formacion=433&minutos={minutos}#3d')
  p.wait_for_function('!!window.LAB')
- if con_voz:assert p.evaluate('sondeo7.catalogar()')==LOTE
+ if con_voz:assert p.evaluate('sondeo7.catalogar()') in (LOTE,PARTIDO)
  p.select_option('#nivel','3')
  p.click('#partida')
  p.evaluate('LAB.previa.salir()')
@@ -114,7 +114,7 @@ with sync_playwright() as w:
  if con_voz:
   p.wait_for_function("sondeo7.relatos.some(r=>r.nombre.startsWith('final')&&r.fin)",timeout=20000)
   audio=p.evaluate("({...sondeo7, catalogar:undefined})")
-  assert len(set(audio['cargados']))==24 and not audio['fallos'] and not audio['micro'] and not audio['sistema'],audio
+  assert len(set(audio['cargados']))==audio['total'] and not audio['fallos'] and not audio['micro'] and not audio['sistema'],audio
   nombres=[a['nombre'].split('-')[0] for a in audio['relatos']]
   assert nombres.count('inicio')==1 and nombres.count('final')==1 and nombres.count('gol')==m['registro'].get('gol',0),nombres
   assert not errores,errores

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { crearEventos } from '../src/motor/eventos.js';
-import { EQUIPOS, NARRADOR } from '../src/config.js';
+import { EQUIPOS, NARRADOR, RELATOS } from '../src/config.js';
 
 let reloj=0;
 const fuentes=[],efectos=[];
@@ -27,7 +27,7 @@ registerHooks({
     return next(url,ctx);
   }
 });
-const {conectarNarrador}=await import('../src/juego/narrador.js');
+const {conectarNarrador,crearSelector}=await import('../src/juego/narrador.js');
 function cargar(clave,n){
   const archivos=Array.from({length:n},(_,i)=>clave+(i?'-'+(i+1):'')+'.mp3');
   NARRADOR[clave]=archivos.sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
@@ -121,3 +121,39 @@ for(const nombre of ['gol-2','gol-3','gol']){
 await contar('final','final-2',{marcador:[1,2]});await acabar();
 await contar('final','final',{marcador:[1,2]});await acabar();
 console.log('Cancelación durante decodificación y rotación del paquete anterior OK');
+
+// Las referencias de escucha jamás deben narrar jugadas reales ni atribuir goles.
+for(const k of ['poste','minuto','falta','lluvia'])cargar(k,1);
+cargar('gol',5);cargar('final',3);
+const soloMenu=['ramon','alturas','farfan','cubillas','nosganan','clasificar'];
+const variantes=['area','animas','patria','chile','hora','nada','parada','palo','tiempo','parpadear','ajustado'];
+for(const k of [...soloMenu,...variantes,'anuncio','benchips'])RELATOS[k]=k;
+const elegir=crearSelector();
+assert.equal(elegir('gol',{equipo:0,autor:mark,marcador:[1,0]}),'gol-5.mp3');
+assert.equal(elegir('final',{marcador:[1,0]}),'chile');
+assert.equal(elegir('final',{marcador:[0,1]}),'final.mp3');
+assert.equal(elegir('final',{marcador:[2,2]}),'final-2.mp3');
+assert.equal(elegir('minuto',{marcador:[2,3]}),'ajustado');
+assert.equal(elegir('minuto',{marcador:[1,1]}),'parpadear');
+assert.equal(elegir('minuto',{marcador:[0,3]}),'tiempo');
+assert.equal(elegir('gol',{equipo:0,autor:segundo,marcador:[2,0],enArea:true}),'area');
+assert.equal(elegir('gol',{equipo:1,autor:rival,marcador:[2,1],angulo:true}),'animas');
+assert.equal(elegir('gol',{equipo:0,autor:segundo,marcador:[3,1]}),'patria');
+assert.equal(elegir('atajada',{atrapada:true}),'nada');
+assert.notEqual(elegir('atajada',{atrapada:false}),'nada');
+assert.equal(elegir('poste'),'palo');
+assert.equal(elegir('falta'),'parada');
+const usados=new Set();
+for(const marcador of [[0,0],[1,0],[0,1],[5,1],[1,1]]){
+  for(let t=0;t<24;t++)for(const clave of Object.keys(NARRADOR)){
+    const equipo=t%2,autor=equipo?rival:mark;
+    const v=elegir(clave,{equipo,autor,marcador,atrapada:!!(t%3),enArea:t%4===0,angulo:t%5===0});
+    usados.add(v);
+    if(v==='chile')assert.ok(clave==='final'&&marcador[0]>marcador[1]);
+    if(v==='patria')assert.ok(clave==='gol'&&equipo===0&&marcador[0]>0);
+  }
+}
+for(const k of [...soloMenu,'anuncio','benchips'])assert.ok(!usados.has(k),k);
+EQUIPOS[1]={nombre:'Argentina',corto:'ARG'};
+assert.notEqual(crearSelector()('final',{marcador:[2,0]}),'chile');
+console.log('Relato peruano, ubicación del gol, marcador y seis homenajes fuera del partido OK');

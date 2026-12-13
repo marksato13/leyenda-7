@@ -25,6 +25,13 @@ export function empaquetarRecursos(raiz,codigo) {
   const audios=lista('audio',/^(inicio|gol|pase|tiro|atajada|poste|salida|final|falta|quite|lluvia|minuto)(-\d+)?\.(mp3|ogg|wav)$/i);
   for(const f of audios)voces[f.split(/[-.]/)[0].toLowerCase()].push(dato('audio',f));
   const seguro=x=>JSON.stringify(x).replace(/</g,'\\u003c');
+  const extras={};
+  for(const f of lista('audio',/^relato-[a-z]+\.mp3$/)){
+    extras[f.slice(7,-4)]=dato('audio',f);
+  }
+  for(const k of ['anuncio','benchips'])extras[k]=dato('assets',k+'.mp3');
+  codigo=codigo.replace('export const RELATOS = {};',()=> 'export const RELATOS = '+seguro(extras)+';');
+  console.log('Voz de MARK · variantes y final',Object.keys(extras).join(' · '));
   console.log('Logos incluidos',marcas.map(x=>x.nombre).join(' · ')||'0 (vallas provisionales)');
   console.log('Clips incluidos',audios.join(' · ')||'0 (respaldo local si existe)');
   if(marcas.length)codigo=codigo.replace(/export const PATROCINADORES = \[[\s\S]*?\];/,()=> 'export const PATROCINADORES = '+seguro(marcas)+';');

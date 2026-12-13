@@ -212,6 +212,7 @@ export class Partido {
   }
 
   reanudar(tipo, equipo, x, z, sacador = null) {
+    this.remateArea=null;
     this.pizarra?.cancelar();
     this.festejo = null;
     this.pared = null;
@@ -279,7 +280,7 @@ export class Partido {
       this.reloj = inicio+segundos>=limite-1e-8?limite:inicio+segundos;
       if(b.dueno)this.posesionSegundos[b.dueno.equipo]+=this.reloj-inicio;
       this.actualizarRemontada();
-      if(antes<80 && this.minuto>=80)this.ev.emitir('minuto',{});
+      if(antes<80 && this.minuto>=80)this.ev.emitir('minuto',{marcador:[...this.marcador]});
       if (this.reloj >= this.duracion) { this.estado = 'final'; this.carga=this.carga2=null; this.limpiarPulsos(); this.ev.emitir('final', { marcador: [...this.marcador] }); return; }
     }
     if (this.estado === 'gol' && this.t - this.tGol > 3.4) this.saqueInicial(1 - this.equipoGol);
@@ -1230,6 +1231,9 @@ export class Partido {
           }
           b.v.copy(a.vel); b.w.copy(a.giro); b.ultimo = j; b.dentroArco = 0;
           j.enfriar = 0.35; j.conduce = 0;
+          const area=this.campo.area;
+          this.remateArea=a.clase==='tiro' && L/2-j.ataca*b.p.x<=area.largo &&
+            Math.abs(b.p.z)<=area.ancho/2 ? {jugador:j,t:this.t} : null;
           if (a.clase === 'tiro') { this.receptor = null; this.ev.emitir('tiro', { j, rapidez: a.vel.length() }); }
           else {
             this.evaluarLinea(j,a.receptor);
@@ -1665,7 +1669,9 @@ export class Partido {
       this.estado = 'gol'; this.tGol = this.t; this.equipoGol = equipo;
       b.dueno = null; this.receptor = null;
       this.iniciarFestejo(equipo,b.ultimo);
-      this.ev.emitir('gol', { equipo, autor: b.ultimo, marcador: [...this.marcador], minuto: Math.floor(this.minuto) + 1 });
+      const enArea=!!this.remateArea && this.remateArea.jugador===b.ultimo && this.t-this.remateArea.t<4;
+      const angulo=b.p.y>this.campo.arco.alto*.76 && Math.abs(b.p.z)>this.campo.arco.ancho*.37;
+      this.ev.emitir('gol', { equipo, autor: b.ultimo, enArea, angulo, marcador: [...this.marcador], minuto: Math.floor(this.minuto) + 1 });
       return;
     }
     const ultimo = b.ultimo ? b.ultimo.equipo : 0;

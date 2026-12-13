@@ -71,6 +71,7 @@ export function silenciar(valor) {
 }
 
 export function estaMudo() { return mudo; }
+export function volumenRelato() { return mudo ? 0 : nivelVoz; }
 
 export function atenuar(habla) {
   narrando=habla;

@@ -1,7 +1,36 @@
 // Preferencias comunes a los dos jugadores. Se aplican juntas al confirmar.
-import { NARRADOR } from '../config.js';
+import { NARRADOR, RELATOS } from '../config.js';
 import { ajustarMezcla } from '../audio/mezcla.js';
 const CLAVE = 'leyenda7.controles.1';
+function leerAjustes(){
+  try{return JSON.parse(localStorage.getItem(CLAVE))}catch{return null}
+}
+export function restaurarMezcla(){
+  const datos=leerAjustes();
+  const nivel=k=>Number.isFinite(datos?.[k])?Math.min(100,Math.max(0,datos[k])):100;
+  ajustarMezcla(nivel('voz'),nivel('cancha'));
+}
+// Solo se ofrecen los audios disponibles. Los homenajes con nombres propios
+// permanecen en la cabina para no atribuir una jugada a otro futbolista.
+const catalogo = {
+  'La jugada': {
+    ajustado:'¡Un gol más va a haber!', parpadear:'¡No vale parpadear!',
+    parada:'Siempre, siempre la pelotita parada', palo:'Los palos son así…',
+    nada:'Aquí no pasa nada', tiempo:'El tiempo pasa y no se detiene',
+    libre:'Tiro libre', madera:'Al poste', agua:'Lluvia', reflejos:'Atajada'
+  },
+  'Gol y cierre': {
+    area:'¡Ahí, en el área, de goleador!', animas:'En el rincón de las ánimas',
+    patria:'Se lo canto a mi patria', siete:'El siete de Perú',
+    hora:'La hora es la hora', chile:'Acéptalo, Chile, Perú fue más'
+  },
+  'Clásicos · solo para escuchar': {
+    ramon:'¡Era hoy, Ramón!', alturas:'Gloria al Perú en las alturas',
+    farfan:'Jefferson Agustín Farfán Guadalupe…', cubillas:'Ya vienen los goles de Cubillas',
+    nosganan:'¡No nos ganan!', clasificar:'Matemáticamente todavía podemos clasificar'
+  },
+  'Final · 1994': {anuncio:'Pragmatic y Holistec',benchips:'¡Gol Benchips!'}
+};
 const opciones = [
   ['asistenciaPase','Pase corto', [
     ['normal','Normal','Apunta a un compañero o suelta la dirección para buscar un pase seguro.'],
@@ -63,9 +92,62 @@ export function conectarAjustes(partido,entrada,cancelar){
     lista.prepend(radio);
     const boton=radio.querySelector('button');
     let audio;
+    const selector=document.createElement('select');
+    selector.id='frases7';
+    selector.setAttribute('aria-label','Frases de MARK');
+    selector.add(new Option('Gol de la tribuna',''));
+    const pistas=new Map([['',muestra]]);
+    for(const [titulo,frases] of Object.entries(catalogo)){
+      const grupo=document.createElement('optgroup');
+      grupo.label=titulo;
+      for(const [clave,texto] of Object.entries(frases)){
+        if(!RELATOS[clave])continue;
+        pistas.set(clave,RELATOS[clave]);
+        grupo.append(new Option(texto,clave));
+      }
+      if(grupo.childElementCount)selector.append(grupo);
+    }
+    const nombres={inicio:'Inicio',gol:'Gol',final:'Final',pase:'Pase',tiro:'Remate',
+      atajada:'Atajada',poste:'Poste',salida:'Salida',falta:'Tiro libre',
+      quite:'Recuperación',minuto:'Últimos minutos',lluvia:'Lluvia'};
+    const base=document.createElement('optgroup');
+    base.label='Relatos del partido';
+    for(const [evento,etiqueta] of Object.entries(nombres)){
+      const clips=NARRADOR[evento]||[];
+      [clips.at(-1),...clips.slice(0,-1)].forEach((url,i)=>{
+        if(!url||url===muestra)return;
+        const clave=evento+'-'+(i+1);
+        pistas.set(clave,url);
+        base.append(new Option(etiqueta+(clips.length>1?' · '+(i+1):''),clave));
+      });
+    }
+    if(base.childElementCount)selector.append(base);
+    if(selector.options.length>1){
+      const cabina=document.createElement('div');
+      cabina.className='cabina7';
+      cabina.innerHTML='<label for="frases7">Relatos peruanos</label><button type="button" aria-label="Siguiente frase">Siguiente ›</button>';
+      cabina.insertBefore(selector,cabina.lastChild);
+      radio.append(cabina);
+      const ayuda=document.createElement('small');
+      ayuda.setAttribute('aria-live','polite');
+      cabina.append(ayuda);
+      const describir=()=>{
+        const item=selector.selectedOptions[0];
+        const homenaje=item.parentElement.label==='Clásicos · solo para escuchar';
+        ayuda.textContent=(selector.selectedIndex+1)+' de '+selector.options.length+' · '+
+          (homenaje?'Homenaje exclusivo de este menú':item.text);
+      };
+      describir();
+      selector.onchange=()=>{detener();describir()};
+      cabina.querySelector('button').onclick=()=>{
+        selector.selectedIndex=(selector.selectedIndex+1)%selector.options.length;
+        detener();describir();
+        boton.click();
+      };
+    }
     detener=()=>{
       if(audio){audio.pause();audio=null}
-      boton.textContent='▶ Oír gol';
+      boton.textContent=selector.value?'▶ Escuchar':'▶ Oír gol';
     };
     for(const [clave,nombre] of [['voz','Narración'],['cancha','Estadio']]){
       const fila=document.createElement('label');
@@ -90,7 +172,7 @@ export function conectarAjustes(partido,entrada,cancelar){
     }
     boton.onclick=()=>{
       if(audio){detener();return}
-      const a=audio=new Audio(muestra);
+      const a=audio=new Audio(pistas.get(selector.value)||muestra);
       a.volume=.85*radio.querySelector('#mezcla-voz').valueAsNumber/100;
       boton.textContent='■ Detener';
       a.onended=()=>{if(a===audio)detener()};
@@ -110,8 +192,7 @@ export function conectarAjustes(partido,entrada,cancelar){
     if(muestra)ajustarMezcla(valores.voz,valores.cancha);
     return valores;
   }
-  let datos;
-  try{datos=JSON.parse(localStorage.getItem(CLAVE))}catch{}
+  let datos=leerAjustes();
   mostrar(datos);
   datos=aplicar();
   const abrir=()=>{

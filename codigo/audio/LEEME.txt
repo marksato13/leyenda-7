@@ -10,3 +10,5 @@ quite.mp3     falta.mp3   minuto.mp3   lluvia.mp3
 Este lote contiene únicamente voz sintética de MARK generada con Qwen3-TTS. Los perfiles y las referencias no se distribuyen.
 Con cinco goles y tres finales, el juego elige gol y gol-2 para situaciones generales, gol-3 para Perú, gol-4 para empate y gol-5 para MARK 7. Final es general, final-2 es empate y final-3 victoria de Perú. Las demás variantes se alternan por evento.
 Cada archivo admite hasta 6 MB. Después de cualquier cambio manual, ejecuta ACTUALIZAR.cmd.
+
+Las 17 variantes relato-*.mp3 se integran por nombre. De ellas, seis son homenajes exclusivos del menú. Las dos pistas del penal se guardan en assets/anuncio.mp3 y assets/benchips.mp3. No se distribuyen WAV personales.

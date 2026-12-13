@@ -61,6 +61,8 @@ export const PATROCINADORES = [
   'PERÚ', 'COPA DEL PACÍFICO', 'FÚTBOL 7', 'MARK · LIMA', 'LEYENDA 7',
 ];
 
+// Las variantes de relato tienen nombre estable. Se mantienen separadas del lote numerado.
+export const RELATOS = {};
 // El exportador integra las locuciones por evento. Los goles y cierres dependen del marcador.
 // Archivos opcionales en audio/ y logos/ según el README.
 export const NARRADOR = {

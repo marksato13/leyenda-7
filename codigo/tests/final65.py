@@ -1,7 +1,50 @@
 """Prueba local o pública de Final 1994. Requiere Chrome y Playwright."""
 from pathlib import Path
+from array import array
+import shutil
+import json
+import subprocess
 import sys
 from playwright.sync_api import sync_playwright
+
+
+def comprobar_video(ruta):
+    assert ruta.stat().st_size > 1000
+    if not shutil.which('ffprobe') or not shutil.which('ffmpeg'):
+        print('FFmpeg no disponible. Se omite el análisis del WebM.')
+        return
+    tipos = subprocess.check_output([
+        'ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type',
+        '-of', 'csv=p=0', str(ruta)
+    ], text=True)
+    assert sorted(tipos.split()) == ['audio', 'video'], tipos
+    pts=subprocess.check_output([
+        'ffprobe','-v','error','-select_streams','v:0','-show_entries','packet=pts_time',
+        '-of','json',str(ruta)
+    ],text=True)
+    tiempos=[float(p['pts_time']) for p in json.loads(pts)['packets']]
+    salto=max(b-a for a,b in zip(tiempos,tiempos[1:]))
+    print('Video ·',len(tiempos),'cuadros · intervalo máximo',round(salto,3),'s',flush=True)
+    assert tiempos[-1]>=9.9 and salto<.65, 'El video omitió parte de la jugada'
+    pcm = array('h', subprocess.check_output([
+        'ffmpeg', '-v', 'error', '-i', str(ruta), '-vn', '-af', 'aresample=async=1:first_pts=0', '-ar', '8000',
+        '-ac', '1', '-f', 's16le', 'pipe:1'
+    ]))
+    # La pista grabada debe conservar ambas frases y el silencio que las separa.
+    bloques = [max(map(abs, pcm[i:i+800])) for i in range(0, len(pcm), 800)]
+    activos = [i for i, pico in enumerate(bloques) if pico > 500]
+    assert activos, 'WebM sin voz'
+    hueco = max(zip(activos, activos[1:]), key=lambda p: p[1] - p[0])
+    assert hueco[0]-activos[0] >= 21 and activos[-1]-hueco[1] >= 21, activos
+    assert hueco[1]-hueco[0] >= 12 and activos[-1] < len(bloques)-1, activos
+    print('WebM con video, presentación y grito separados y completos')
+
+
+def sin_video(panel):
+    assert not panel.locator('a').is_visible()
+    assert panel.locator('a').get_attribute('href') is None
+    assert not panel.locator('#red65').is_visible()
+
 
 root = Path(__file__).resolve().parents[1]
 local = root / 'dist/Leyenda7.html'
@@ -24,11 +67,42 @@ with sync_playwright() as driver:
     page.click('#tirar65')
     with page.expect_download() as event:
         panel.locator('a').click()
-    assert event.value.path().stat().st_size > 1000
+    assert event.value.suggested_filename == 'Gol-Benchips.webm'
+    assert panel.locator('#red65').is_visible()
+    if '--guardar' in sys.argv:
+        event.value.save_as(sys.argv[sys.argv.index('--guardar')+1])
+    comprobar_video(event.value.path())
     page.click('#hist65')
+    sin_video(panel)
     page.wait_for_function("document.querySelector('#final65 output').textContent.includes('Fin de la recreación')")
+    sin_video(panel)
+    # Los dos intentos al centro deben tener reacción, incluso sin MediaRecorder.
+    page.evaluate("""() => {
+      window.MediaRecorder=undefined;
+      window.voces65=[];
+      const iniciar=AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start=function(...args){
+        if(!this.loop && this.buffer?.duration>.35) voces65.push(this.buffer.duration);
+        return iniciar.apply(this,args);
+      };
+    }""")
+    panel.locator('select').first.select_option('0')
+    for intento in (1, 2):
+        page.click('#tirar65')
+        page.wait_for_function("!document.querySelector('#tirar65').disabled")
+        assert 'lo detuvo' in panel.locator('output').inner_text()
+        sin_video(panel)
+        voces = page.evaluate('voces65')
+        assert len(voces) == intento*2, voces
+    page.click('#tirar65')
+    page.wait_for_function('voces65.length>4')
     page.click('#cerrar65')
     assert not panel.is_visible()
+    page.wait_for_function('!!window.LAB')
+    page.click('#reto65')
+    page.wait_for_function("!document.querySelector('#tirar65').disabled")
+    sin_video(panel)
+    page.click('#cerrar65')
     assert not errors, errors
     browser.close()
-    print('OK: 1280x720, penal, descarga, recreación y retorno al menú')
+    print('OK · 1280×720, penal, descarga, recreación, dos atajadas sin grabador y cancelación')
