@@ -1,5 +1,9 @@
 # LEYENDA 7 · MARK · Lima, Perú
 
+[Jugar en el navegador](https://marksato13.github.io/leyenda-7/) · [Cabina de voz](https://marksato13.github.io/leyenda-7/voz/) · [Estudio de Escenas](https://marksato13.github.io/leyenda-7/EstudioEscenas.html)
+
+La cabina te guía para grabar el gol, la apertura, la atajada y el cierre. Pulsa **Grabar**, permite el micrófono y espera la cuenta. Lee las frases grandes y usa las indicaciones pequeñas para darle emoción a cada jugada. Detén la grabación y escúchala. Si cambiaste palabras, corrige la transcripción antes de descargar el WAV. Cada toma permanece en la memoria de tu navegador hasta que cierres o recargues la página. La síntesis de voz se realiza por separado en NarradorMark.
+
 Juega con Perú en fútbol 7 u once contra once frente a Chile o elige otro rival. Descarga el proyecto desde **Code → Download ZIP**, descomprímelo y abre `index.html` en Chrome o Edge. El juego, el estadio y las 24 locuciones de MARK funcionan sin conexión. Para probar la narración elige **Controles y voz → Oír gol**. Para una prueba breve añade `#rapido` a la dirección o elige **1 min** en la portada. Luego pulsa **Jugar partido**.
 
 El análisis de jugadas abre por separado en `EstudioEscenas.html`. Usa el ejemplo de tiro para una demostración local. El modo de YouTube requiere conexión y permiso de captura.

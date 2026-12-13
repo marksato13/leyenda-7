@@ -1,0 +1,78 @@
+:root{--rojo:#c32120;--azul:#10283b;--tinta:#4d606b;--linea:#ccc9c0;--papel:#f9f6ee;--alto:"Segoe UI",Arial,sans-serif;font:16px/1.4 var(--alto);color:var(--azul);background:var(--papel)}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+[hidden]{display:none!important}
+body{display:grid;grid-template-columns:clamp(300px,36vw,820px) minmax(0,1fr)}
+aside{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#e7d1ac}
+aside img{width:100%;height:100%;object-fit:cover;object-position:50% 47%}
+.identidad{position:absolute;left:0;bottom:6%;display:flex;align-items:center;gap:14px;background:var(--azul);padding:9px 23px 9px 7%;color:white;clip-path:polygon(0 0,100% 0,96% 100%,0 100%)}
+.identidad span,.marca{font:italic 1000 24px/.95 "Arial Black",var(--alto);letter-spacing:-1.25px}
+.identidad b{font-size:11px;letter-spacing:.13em}
+main{width:min(100%,910px);min-width:0;min-height:100vh;min-height:100dvh;margin:auto;padding:0 clamp(24px,4.5vw,88px);display:flex;flex-direction:column}
+header,.titulo,.intro,#controles,.acciones{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding:25px 0;border-bottom:1px solid var(--linea)}
+.marca{font-size:clamp(21px,2.2vw,32px)}
+.marca strong{color:var(--rojo);font-size:1.13em}
+button,a,summary{cursor:pointer;color:inherit;font:inherit;font-weight:700;text-decoration:none;touch-action:manipulation}
+button{background:none;border:0;padding:0}
+:focus-visible{outline:3px solid #197ba4;outline-offset:4px}
+button:disabled{cursor:default}
+header a,footer,summary{font-size:.88rem}
+header a:hover,summary:hover,#avanceToma:hover{text-decoration:underline}
+.centro{margin:auto 0;padding:clamp(18px,3.7vh,46px) 0 18px}
+.titulo{align-items:baseline}
+h1{font-size:clamp(30px,3vw,44px);letter-spacing:-.048em;line-height:1.12;font-weight:800}
+#avance{font-size:.9rem;font-weight:600;color:var(--tinta);white-space:nowrap}
+nav{display:grid;grid-template-columns:repeat(4,1fr);margin:20px 0 0;gap:4px}
+nav button{padding:13px 0;display:flex;justify-content:center;align-items:center;gap:7px;border-bottom:3px solid var(--linea);color:var(--tinta)}
+nav button span{font:600 .75rem/1.2 Consolas,monospace}
+nav button[aria-pressed=true]{border-color:var(--rojo);color:var(--rojo);background:#f3e9df}
+nav button:not(:disabled):hover{background:#ede9e0}
+nav button.listo span{color:#047155}
+.intro{margin:clamp(18px,3.4vh,40px) 0 11px}
+h2,.intro span{font-size:.92rem;font-weight:600;color:var(--tinta)}
+#guion{display:grid;gap:clamp(13px,2.6vh,28px)}
+#guion p{font-size:clamp(24px,2.29vw,38px);font-weight:750;letter-spacing:-.035em;line-height:1.15;text-wrap:pretty}
+#guion small{display:block;color:var(--rojo);font-size:.76rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-bottom:3px}
+#mesa{margin-top:clamp(18px,3.4vh,40px);border-top:1px solid var(--linea);padding:19px 0 5px}
+#rec,#bajar,#avanceToma{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 22px;border-radius:8px;white-space:nowrap}
+#rec{background:var(--rojo);color:white;font-size:1.15rem;min-width:154px;min-height:56px}
+#rec:hover{background:#a71a17}
+#rec i{width:15px;height:15px;border-radius:50%;background:white}
+#rec.activo{background:var(--azul)}
+#rec.activo i{border-radius:2px;background:#ff6359}
+canvas{width:0;flex:1;height:52px}
+#reloj{font:700 22px/1 Consolas,monospace;letter-spacing:-.04em}
+#estado{font-size:.94rem;margin-top:12px;color:var(--tinta)}
+#estado.aviso{color:#a52311;font-weight:650}
+#revision{margin-top:9px}
+audio{display:block;width:100%;height:45px}
+details{margin-top:10px}
+details p,label{display:block;margin-top:8px}
+textarea{display:block;width:100%;font:inherit;padding:10px;margin-top:6px;border:1px solid var(--linea);border-radius:4px}
+.acciones{margin-top:12px}
+#bajar{background:var(--azul);color:#fff}
+#avanceToma{padding-inline:3px}
+footer{padding:15px 0 20px;border-top:1px solid var(--linea);color:var(--tinta)}
+footer svg{vertical-align:-2px;margin-right:3px}
+footer summary{color:var(--azul)}
+@media(max-height:780px) and (min-width:801px){
+ header{padding:16px 0}.centro{padding:18px 0 12px}nav{margin-top:12px}nav button{padding:9px 0}
+ .intro{margin:16px 0 10px}#guion{gap:13px}#guion p{font-size:clamp(23px,2.12vw,32px)}#mesa{margin-top:18px;padding-top:14px}
+ footer{padding:10px 0 14px}footer details{margin-top:6px}
+}
+@media(max-width:900px){
+ body{grid-template-columns:1fr}aside{position:absolute;inset:0 0 auto;height:66px;background:var(--azul)}
+ aside img{object-position:50% 16%;width:124px;margin-left:calc(50% - 62px);mask-image:linear-gradient(90deg,transparent,black 20%,black 80%,transparent)}
+ .identidad{display:none}main{min-height:0;padding:0 clamp(16px,4.5vw,44px)}header{position:relative;height:66px;border:0;color:#fff;padding:0}.marca strong{color:#ff7467}
+ .centro{padding-top:22px}nav{margin-top:13px;gap:2px}nav button{gap:3px;font-size:.9rem;padding:12px 0}
+ .intro{margin-top:18px}#guion{gap:16px}#guion p{font-size:clamp(24px,5.8vw,32px)}#mesa{margin-top:18px;padding-top:15px}
+ #estado{font-size:14px}#controles{gap:12px}#rec{min-width:129px;padding:12px 15px}#reloj{font-size:19px}
+ footer{font-size:13px}#bajar{padding:14px}
+}
+@media(max-width:480px){
+ nav button{flex-direction:column;font-size:13px}nav button span{font-size:11px}header a{font-size:13px}
+ #guion small{font-size:11px}.intro span,h2{font-size:13px}.titulo{gap:4px}h1{font-size:27px}
+ #avance{font-size:13px}.acciones{gap:5px;font-size:14px}aside img{width:86px;margin-left:calc(50% - 33px)}
+}
+@media(max-width:355px){aside img{display:none}.marca{font-size:20px}#guion p{font-size:22px}#rec{min-width:112px}#guion{gap:13px}}
