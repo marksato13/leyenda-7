@@ -1,12 +1,8 @@
 {
   "version": 1,
   "template": "web-estatica",
-  "omitted": [
-    {
-      "path": "src/",
-      "reason": "Las fuentes del juego se mantienen en codigo/src/."
-    }
-  ],
+  "root": "codigo/",
+  "omitted": [],
   "tareas": {
     "habilitadas": true
   }
