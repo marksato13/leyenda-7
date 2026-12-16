@@ -13,7 +13,7 @@ export function crearHud(raiz, { partido, director, eventos }) {
       <b class="goles" id="goles">0 – 0</b>
       <span class="eq">${EQUIPOS[1].corto}<i style="background:${EQUIPOS[1].camiseta}"></i></span>
       <span class="reloj" title="Minuto de partido y tiempo efectivo restante">
-        <span id="parte7">1T</span><span id="reloj" title="Minuto de TV">00:00</span><span id="restante7" title="Tiempo efectivo restante">−06:00</span>
+        <span id="parte7">1T</span><span id="reloj" title="Minuto de TV">00:00</span><span id="restante7" title="Tiempo efectivo restante"></span>
       </span>
     </div>
     <div class="camara"><span id="cam"></span><span class="pill" id="dir">Director</span></div>
@@ -46,24 +46,32 @@ export function crearHud(raiz, { partido, director, eventos }) {
   eventos.on('atajada', () => avisar('¡Atajada!', '', 1.2));
   eventos.on('poste', () => avisar('¡Al palo!', '', 1.2));
   eventos.on('final', ({ marcador }) => avisar(`Final ${marcador[0]} – ${marcador[1]} · ${document.body.classList.contains('conTacto')?'☰ para volver':'R para jugar otra vez'}`, 'gol', 9999));
-  eventos.on('inicio', () => { avisoHasta = 0; aviso.className = 'aviso'; });
+  // La charla se puede omitir antes del primer cuadro de juego.
+  function actualizarMarcador() {
+    const marcador = `${partido.marcador[0]} – ${partido.marcador[1]}`;
+    if(ultimoGol!==marcador)goles.textContent=ultimoGol=marcador;
+    const faltan=Math.max(0,Math.ceil(partido.duracion-partido.reloj-1e-8));
+    if(faltan!==faltaba){
+      faltaba=faltan;
+      restante.textContent='−'+String(Math.floor(faltan/60)).padStart(2,'0')+':'+String(faltan%60).padStart(2,'0');
+    }
+    const tiempo=partido.estado==='final'?'FIN':partido.segundaParte?'2T':'1T';
+    if(parte.textContent!==tiempo)parte.textContent=tiempo;
+    const segundo=Math.floor(partido.minuto*60);
+    if(segundo!==ultimoSegundo){reloj.textContent=partido.textoReloj;ultimoSegundo=segundo}
+  }
+  actualizarMarcador();
+  eventos.on('inicio', () => {
+    avisoHasta = 0; aviso.className = 'aviso';
+    actualizarMarcador();
+  });
 
   const v = new THREE.Vector3();
   return {
     alternarAyuda() { ayuda.classList.toggle('oculta'); },
     avisar,
     actualizar() {
-      const marcador = `${partido.marcador[0]} – ${partido.marcador[1]}`;
-      if(ultimoGol!==marcador)goles.textContent=ultimoGol=marcador;
-      const faltan=Math.max(0,Math.ceil(partido.duracion-partido.reloj-1e-8));
-      if(faltan!==faltaba){
-        faltaba=faltan;
-        restante.textContent='−'+String(Math.floor(faltan/60)).padStart(2,'0')+':'+String(faltan%60).padStart(2,'0');
-      }
-      const tiempo=partido.estado==='final'?'FIN':partido.segundaParte?'2T':'1T';
-      if(parte.textContent!==tiempo)parte.textContent=tiempo;
-      const segundo=Math.floor(partido.minuto*60);
-      if(segundo!==ultimoSegundo){reloj.textContent=partido.textoReloj;ultimoSegundo=segundo}
+      actualizarMarcador();
       const rotulo=director.renderer.arcade?'arcade':director.renderer.cpu?'plano2d':director.activa;
       if(ultimaCamara!==rotulo){ultimaCamara=rotulo;cam.textContent = director.renderer.arcade?'2D · Arcade':director.renderer.cpu?'2D · Táctica': `Cámara ${director.claves.indexOf(director.activa) + 1} · ${director.vistas[director.activa].nombre}`;
       }
