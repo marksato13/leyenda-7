@@ -98,6 +98,14 @@ El título de primera da acceso a la **Copa del Sur**, con cuartos de final, sem
 
 Cada carrera tiene su propio progreso. La temporada dura cinco fechas. Los dos primeros ascienden hasta llegar a primera, donde el líder gana el título. Los dos últimos bajan de división salvo en tercera. En **Identidad** cambia el nombre, las iniciales, la camiseta y el dorsal. Dibuja el escudo con el mouse o el dedo. La carrera se guarda en el navegador si este lo permite. Exporta un JSON antes de cambiar de equipo, mover el archivo o borrar los datos del navegador. Importa el JSON desde el mismo modo de carrera.
 
+### Si tu carrera no abre
+
+Si el juego no reconoce la partida de **Mánager** o **Leyenda**, elige **Descargar original** para conservar una copia del dato guardado, incluso si está incompleto. **Volver a portada** o la tecla **Esc** cierran el aviso sin reemplazar la partida.
+
+Para empezar desde la primera fecha, elige **Empezar de nuevo** y luego **Confirmar reinicio**. Solo se reemplaza la carrera de ese modo. Si ya tienes un JSON válido de la misma modalidad, puedes recuperarlo desde **Identidad → Importar JSON**. Una copia dañada puede necesitar reparación antes de importarla.
+
+Desde `codigo/`, ejecuta `python -B tests/recuperacion-carrera.py` con Playwright y Chromium instalados. La prueba usa el código fuente en perfiles temporales sin red y genera sus propias partidas.
+
 ## En pantalla táctil
 
 Desliza la palanca hasta el borde para correr. Pulsa Pase para sacar o quitar. Puedes anticipar un pase o un tiro hasta 300 ms antes de recibir la pelota. Mantén Tiro para cargar y suéltalo para rematar. La pausa permite invertir los mandos. El botón de cámara cambia de vista y el menú de tres puntos muestra clima, audio y grabación. En un tiro libre toca el arco y el campo para elegir el destino y el origen. Ajusta efecto y potencia con las barras. En una falta sancionada el origen queda fijo.
