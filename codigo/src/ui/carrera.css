@@ -1,6 +1,15 @@
 #carrera7{--cr7:#bf1134;--mar7:#101c31;--gris7:#505e71;--h7:#f8f6ed;position:fixed;inset:0;margin:auto;padding:0;border:0;border-radius:12px;color:var(--mar7);background:var(--h7);width:min(840px,96vw);height:min(626px,94dvh);max-width:96vw;max-height:96dvh;box-shadow:0 28px 120px #07122688;font:16px/1.36 "Segoe UI",system-ui,sans-serif;text-align:left;overflow:hidden;touch-action:pan-y}
 #carrera7[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
 #carrera7::backdrop{background:#071326b8}
+#recuperar7{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(420px,94vw);max-height:94dvh;overflow:auto;background:#f8f6ed;color:#101c31;padding:22px;border:0;border-top:5px solid #bf1134;border-radius:12px;font:16px/1.4 "Segoe UI",system-ui,sans-serif;text-align:left;touch-action:pan-y}
+#recuperar7::backdrop{background:#071326b8}
+#recuperar7 small{font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#bf1134}
+#recuperar7 h2{margin:6px 0;font:bold italic 26px/1.15 "Segoe UI",system-ui,sans-serif}
+#recuperar7 p{margin:12px 0;color:#505e71}
+#recuperar7 button{width:100%;min-height:44px;margin-top:8px;padding:9px;border:1px solid #bfc6ca;border-radius:6px;background:white;color:#101c31;font:700 15px "Segoe UI",system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#recuperar7 #copia7{background:#101c31;color:white}
+#recuperar7 #reemplazar7{background:#bf1134;color:white}
+#recuperar7 button:focus-visible{outline:3px solid #df9e24;outline-offset:2px}
 #carrera7 *{box-sizing:border-box;min-width:0}
 #carrera7 button,#carrera7 input{font:inherit;color:inherit;letter-spacing:0;border-radius:6px;border:1px solid #bfc6ca;background:white;min-height:42px;padding:8px 12px;touch-action:manipulation}
 #carrera7 button{font-size:14px;font-weight:700;cursor:pointer}

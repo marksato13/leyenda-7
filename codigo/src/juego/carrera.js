@@ -260,6 +260,12 @@ function escudo(cv,d){
   c.closePath();c.strokeStyle=d.detalle;c.lineWidth=8;c.stroke();
 }
 
+function descargarCarrera(texto,nombre){
+  const url=URL.createObjectURL(new Blob([texto],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download=nombre;
+  a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+
 export function crearCarrera(iniciar,eventos,enTemporada=()=>true){
   const registro=seguimiento(eventos,enTemporada);
   const dlg=document.createElement('dialog');
@@ -274,20 +280,72 @@ export function crearCarrera(iniciar,eventos,enTemporada=()=>true){
   const $=s=>dlg.querySelector(s),zona=$('section'),cv=$('header canvas');
   let d,tab,lapiz=1,trazo=null;
   const aviso=t=>{$('#noticia7').textContent=t};
+  const memoria={},guardado={};
+  const sinGuardado='Sin guardado local. Exporta tu carrera en Identidad.';
   function guardar(){
     try{
-      localStorage.setItem(clave(d.modo),JSON.stringify(d));
+      const key=clave(d.modo);
+      // No escribir sobre una partida que no se pudo leer o que cambió en otra pestaña.
+      if(guardado[d.modo]===undefined||localStorage.getItem(key)!==guardado[d.modo]){
+        $('#local7').textContent=sinGuardado;return false;
+      }
+      const texto=JSON.stringify(d);
+      localStorage.setItem(key,texto);
+      guardado[d.modo]=texto;
       $('#local7').textContent='Guardado en este navegador';return true;
     }catch{
-      $('#local7').textContent='Sin guardado local. Exporta tu carrera en Identidad.';return false;
+      $('#local7').textContent=sinGuardado;return false;
     }
   }
-  const memoria={};
-  function leer(modo){
-    if(memoria[modo])return memoria[modo];
-    let slot;
-    try{slot=validar(JSON.parse(localStorage.getItem(clave(modo))),modo)}catch{slot=inicio(modo)}
-    return memoria[modo]=slot;
+  function recuperar(modo,original){
+    const panel=document.createElement('dialog');
+    panel.id='recuperar7';
+    panel.setAttribute('aria-labelledby','tituloRecuperar7');
+    panel.setAttribute('aria-describedby','avisoRecuperar7');
+    panel.innerHTML=`<small>${modo==='manager'?'Mánager':'Leyenda'}</small>
+      <h2 id="tituloRecuperar7">No se pudo abrir tu carrera</h2>
+      <p id="avisoRecuperar7" role="status">Tu partida sigue en este navegador. Descarga una copia del archivo original antes de empezar de nuevo.</p>
+      <button id="copia7">Descargar original</button>
+      <button id="reiniciar7">Empezar de nuevo</button>
+      <button id="volver7" autofocus>Volver a portada</button>
+      <button id="reemplazar7" hidden>Confirmar reinicio</button>`;
+    const buscar=s=>panel.querySelector(s);
+    const mensaje=buscar('p'),volver=buscar('#volver7'),confirmar=buscar('#reemplazar7');
+    panel.addEventListener('keydown',e=>e.stopPropagation());
+    panel.onclose=()=>panel.remove();
+    volver.onclick=()=>panel.close();
+    buscar('#copia7').onclick=()=>descargarCarrera(original,'Leyenda7-'+modo+'-original.json');
+    buscar('#reiniciar7').onclick=e=>{
+      mensaje.textContent='¿Reemplazar la partida guardada por una nueva? Perderás el progreso anterior de este modo.';
+      e.currentTarget.hidden=true;confirmar.hidden=false;volver.focus();
+    };
+    confirmar.onclick=()=>{
+      try{
+        if(localStorage.getItem(clave(modo))!==original){
+          mensaje.textContent='La partida cambió. Vuelve a la portada y ábrela otra vez.';
+          confirmar.disabled=true;return;
+        }
+        localStorage.setItem(clave(modo),JSON.stringify(inicio(modo)));
+      }catch{
+        mensaje.textContent='No se pudo guardar la nueva carrera. El original sigue intacto.';return;
+      }
+      panel.close();abrir(modo);
+    };
+    document.body.append(panel);panel.showModal();
+  }
+  function abrir(modo){
+    if(!perfiles.includes(modo))return;
+    let texto;
+    try{texto=localStorage.getItem(clave(modo))}catch{/* Solo se podrá jugar en memoria. */}
+    if(!memoria[modo]||(texto!==undefined&&texto!==guardado[modo])){
+      try{memoria[modo]=texto==null?inicio(modo):validar(JSON.parse(texto),modo)}
+      catch{recuperar(modo,texto);return}
+      guardado[modo]=texto;
+    }
+    d=memoria[modo];mostrar('Temporada');
+    if(texto===null)guardar();
+    else $('#local7').textContent=texto===undefined?sinGuardado:'Guardado en este navegador';
+    dlg.showModal();
   }
   const manager=()=>d.modo==='manager';
   function cabecera(){
@@ -414,11 +472,7 @@ export function crearCarrera(iniciar,eventos,enTemporada=()=>true){
       if(trazo===e.pointerId){trazo=null;cabecera();guardar()}
     };
     $('#deshacer7').onclick=()=>{if(trazo!==null)return;d.dibujo.pop();escudo(lienzo,d);cabecera();guardar()};
-    $('#exportar7').onclick=()=>{
-      const url=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));
-      const a=document.createElement('a');a.href=url;a.download='Leyenda7-'+d.modo+'-'+d.corto+'.json';
-      a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
-    };
+    $('#exportar7').onclick=()=>descargarCarrera(JSON.stringify(d),'Leyenda7-'+d.modo+'-'+d.corto+'.json');
     $('#importar7').onclick=()=>$('#archivo7').click();
     $('#archivo7').onchange=async e=>{
       const f=e.target.files[0],actual=d;
@@ -480,14 +534,11 @@ export function crearCarrera(iniciar,eventos,enTemporada=()=>true){
     registro.iniciar(op);guardar();dlg.close();iniciar(op);
   };
   return {
-    abrir(modo){
-      if(!perfiles.includes(modo))return;
-      d=leer(modo);mostrar('Temporada');guardar();dlg.showModal();
-    },
+    abrir,
     final(op,goles,datos){
       if(op)op.titulo='';
-      if(!perfiles.includes(op?.modo))return '';
-      d=leer(op.modo);
+      if(!perfiles.includes(op?.modo)||!memoria[op.modo])return '';
+      d=memoria[op.modo];
       if(op.jornada&&op.jornada!==sello(d))return 'Fecha ya contabilizada';
       const {internacionales,copas}=d;
       const frase=resolver(d,goles,datos,registro.cerrar(op));
