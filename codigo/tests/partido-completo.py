@@ -35,7 +35,8 @@ with sync_playwright() as pw:
   assert p.evaluate("LAB.partido.reloj===0&&LAB.partido.duracion===5400")
   esperar("document.querySelector('#pre7').dataset.fase==='charla'")
   foto('charla')
-  p.evaluate("LAB.previa.salir()")
+  # Leer al salir en la misma llamada, antes del siguiente cuadro del juego.
+  assert p.evaluate("() => { LAB.previa.salir(); return document.querySelector('#restante7').textContent }") == '−90:00'
   esperar("LAB.partido.estado==='juego' && LAB.partido.reloj===0")
   p.evaluate("LAB.partido.t+=5")
   esperar("!document.querySelector('#pistaJ').hidden && document.querySelector('#pistaJ').textContent.includes('Saca para')")
@@ -115,7 +116,10 @@ with sync_playwright() as pw:
   p.select_option('#duracion','180')
   p.select_option('#reloj7','tv')
   p.click('#partida')
-  p.evaluate("LAB.previa.salir()")
+  assert p.evaluate("""() => {
+    LAB.previa.salir();
+    return ['restante7','reloj','parte7','goles'].map(id=>document.getElementById(id).textContent);
+  }""") == ['−03:00','00:00','1T','0 – 0']
   esperar("LAB.partido.estado==='juego'")
   assert p.locator('#tactil [data-key]').count()==6 and p.is_visible('.palanca')
   assert p.inner_text('#restante7')=='−03:00'
